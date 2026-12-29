@@ -4,7 +4,7 @@ import { useAuthState } from "react-firebase-hooks/auth";
 import { auth } from "./firebase";
 import moment from "moment";
 import { useNavigate } from "react-router-dom";
-import './DataSubmission.css';
+import { money } from './components/SalesAnalytics';
 import ToastHandler from "./components/common/ToastHandler";
 
 const DataSubmission = ({ shopName }) => {
@@ -68,7 +68,7 @@ const DataSubmission = ({ shopName }) => {
       newData.totalSale = (upi + card + cash);
 
       // Automatically calculate the remaining amount
-      if (name === "posSale" || name === "totalSale") {
+      if (newData.posSale !== "") {
         const totalSale = parseFloat(newData.totalSale) || 0;
         const posSale = parseFloat(newData.posSale) || 0;
         newData.remaining = (totalSale - posSale);
@@ -152,239 +152,19 @@ const DataSubmission = ({ shopName }) => {
     }
   };
 
-  return (
-    <>
-      <div className="data-title"></div>
-      <div className="data-submission">
-        <form onSubmit={handleSubmit} className="data-form">
-
-          <div className="input-container">
-            <label htmlFor="date">Date</label>
-            <input
-              type="date"
-              id="date"
-              className="inputbox w-full"
-              value={moment(selectedDate).format("YYYY-MM-DD")}
-              onChange={(e) => handleDateChange(new Date(e.target.value))}
-            />
-          </div>
-
-
-          <div className="input-container">
-            <label htmlFor="upi">UPI</label>
-            <input
-              className="inputbox"
-              type="number"
-              id="upi"
-              name="upi"
-              placeholder="Enter UPI amount"
-              value={data.upi}
-              onChange={handleChange}
-            />
-            {errors.upi && <div className="error">{errors.upi}</div>}
-          </div>
-
-          <div className="input-container">
-            <label htmlFor="card">Card</label>
-            <input
-              className="inputbox"
-              type="number"
-              id="card"
-              name="card"
-              placeholder="Enter Card amount"
-              value={data.card}
-              onChange={handleChange}
-            />
-            {errors.card && <div className="error">{errors.card}</div>}
-          </div>
-
-          <div className="input-container">
-            <label htmlFor="notes500">500 Notes</label>
-            <input
-              className="inputbox"
-              type="number"
-              id="notes500"
-              name="notes500"
-              placeholder="Number of 500 Notes"
-              value={data.notes500}
-              onChange={handleChange}
-            />
-            {errors.notes500 && <div className="error">{errors.notes500}</div>}
-          </div>
-
-          <div className="input-container">
-            <label htmlFor="notes200">200 Notes</label>
-            <input
-              className="inputbox"
-              type="number"
-              id="notes200"
-              name="notes200"
-              placeholder="Number of 200 Notes"
-              value={data.notes200}
-              onChange={handleChange}
-            />
-            {errors.notes200 && <div className="error">{errors.notes200}</div>}
-          </div>
-
-          <div className="input-container">
-            <label htmlFor="notes100">100 Notes</label>
-            <input
-              className="inputbox"
-              type="number"
-              id="notes100"
-              name="notes100"
-              placeholder="Number of 100 Notes"
-              value={data.notes100}
-              onChange={handleChange}
-            />
-            {errors.notes100 && <div className="error">{errors.notes100}</div>}
-          </div>
-
-          <div className="input-container">
-            <label htmlFor="notes50">50 Notes</label>
-            <input
-              className="inputbox"
-              type="number"
-              id="notes50"
-              name="notes50"
-              placeholder="Number of 50 Notes"
-              value={data.notes50}
-              onChange={handleChange}
-            />
-            {errors.notes50 && <div className="error">{errors.notes50}</div>}
-          </div>
-
-          <div className="input-container">
-            <label htmlFor="notes20">20 Notes</label>
-            <input
-              className="inputbox"
-              type="number"
-              id="notes20"
-              name="notes20"
-              placeholder="Number of 20 Notes"
-              value={data.notes20}
-              onChange={handleChange}
-            />
-            {errors.notes20 && <div className="error">{errors.notes20}</div>}
-          </div>
-
-          <div className="input-container">
-            <label htmlFor="notes10">10 Notes</label>
-            <input
-              className="inputbox"
-              type="number"
-              id="notes10"
-              name="notes10"
-              placeholder="Number of 10 Notes"
-              value={data.notes10}
-              onChange={handleChange}
-            />
-            {errors.notes10 && <div className="error">{errors.notes10}</div>}
-          </div>
-
-          <div className="input-container">
-            <label htmlFor="expenses">Expenses</label>
-            <input
-              className="inputbox"
-              type="number"
-              id="expenses"
-              name="expenses"
-              placeholder="Enter Expenses amount"
-              value={data.expenses}
-              onChange={handleChange}
-            />
-            {errors.expenses && <div className="error">{errors.expenses}</div>}
-          </div>
-
-          <div className="input-container">
-            <label htmlFor="counterCash">Counter Cash</label>
-            <input
-              className="inputbox"
-              type="number"
-              id="counterCash"
-              name="counterCash"
-              placeholder="Enter Counter Cash amount"
-              value={data.counterCash}
-              onChange={handleChange}
-            />
-            {errors.counterCash && <div className="error">{errors.counterCash}</div>}
-          </div>
-
-          <div className="input-container">
-            <label htmlFor="cash">Cash</label>
-            <input
-              className="inputbox"
-              type="number"
-              id="cash"
-              name="cash"
-              placeholder="Cash Sales"
-              value={data.cash}
-              readOnly // Make this field read-only
-            />
-            {errors.cash && <div className="error">{errors.cash}</div>}
-          </div>
-
-          <div className="input-container">
-            <label htmlFor="totalSale">Total Sale</label>
-            <input
-              className="inputbox"
-              type="number"
-              id="totalSale"
-              name="totalSale"
-              placeholder="Total Sales"
-              value={data.totalSale}
-              readOnly // Make this field read-only
-            />
-            {errors.totalSale && <div className="error">{errors.totalSale}</div>}
-          </div>
-
-          <div className="input-container">
-            <label htmlFor="posSale">POS Sale</label>
-            <input
-              className="inputbox"
-              type="number"
-              id="posSale"
-              name="posSale"
-              placeholder="Enter POS Sale amount"
-              value={data.posSale}
-              onChange={handleChange}
-            />
-            {errors.posSale && <div className="error">{errors.posSale}</div>}
-          </div>
-
-          <div className="input-container">
-            <label htmlFor="remaining">Remaining</label>
-            <input
-              className="inputbox"
-              type="number"
-              id="remaining"
-              name="remaining"
-              placeholder="Remaining"
-              value={data.remaining}
-              readOnly // Make this field read-only
-            />
-            {errors.remaining && <div className="error">{errors.remaining}</div>}
-          </div>
-
-          <div className="input-container">
-            <label htmlFor="cashGiven">Cash Given</label>
-            <input
-              className="inputbox"
-              type="number"
-              id="cashGiven"
-              name="cashGiven"
-              placeholder="Enter Cash Given amount"
-              value={data.cashGiven}
-              onChange={handleChange}
-            />
-            {errors.cashGiven && <div className="error">{errors.cashGiven}</div>}
-          </div>
-
-          <button type="submit" className="submit-btn">Submit</button>
-        </form>
+  const field = (name,label,notes=false) => <label className="amb-field" key={name} htmlFor={name}>{label}<input type="number" id={name} name={name} step={notes?"1":"any"} inputMode={notes?"numeric":"decimal"} value={data[name]} placeholder="0" onChange={handleChange}/>{errors[name]&&<span className="amb-error">{errors[name]}</span>}</label>;
+  const noteTotal = [500,200,100,50,20,10].reduce((sum,n)=>sum+(parseInt(data["notes"+n])||0)*n,0);
+  return <section className="amb-page">
+    <div className="amb-intro"><div><h1>{shopName}</h1><p>Daily close · record sales and reconcile your counter.</p></div><label className="amb-field">Sales date<input type="date" value={moment(selectedDate).format("YYYY-MM-DD")} onChange={e=>{if(e.target.value)handleDateChange(new Date(e.target.value))}}/></label></div>
+    <form className="amb-sales-form" onSubmit={handleSubmit}>
+      <div className="amb-sales-inputs">
+        <section className="amb-panel amb-form-section"><h2>Digital payments</h2><p className="amb-muted">Enter amounts received directly.</p><div className="amb-fields">{field("upi","UPI amount")}{field("card","Card amount")}</div></section>
+        <section className="amb-panel amb-form-section"><div className="amb-section-heading"><div><h2>Cash denomination count</h2><p className="amb-muted">Enter the number of notes.</p></div><b>{money(noteTotal)}</b></div><div className="amb-denominations">{[500,200,100,50,20,10].map(n=><div className="amb-denom" key={n}>{field("notes"+n,"₹"+n,true)}<span>{money((parseInt(data["notes"+n])||0)*n)}</span></div>)}</div></section>
+        <section className="amb-panel amb-form-section"><h2>Counter reconciliation</h2><div className="amb-fields">{field("expenses","Expenses")}{field("counterCash","Counter cash")}{field("posSale","POS sales")}{field("cashGiven","Cash given")}</div></section>
       </div>
-    </>
-  );
+      <aside className="amb-panel amb-receipt" id="sales-review"><span className="amb-muted">Daily sales summary</span><h2>{money(data.totalSale)}</h2><p>{shopName}</p>{[["cash","Cash sales"],["upi","UPI"],["card","Card"],["remaining","Difference from POS"]].map(([key,label])=><div className="amb-receipt-row" key={key}><span>{label}</span><b>{data[key]===""?"—":money(data[key])}</b>{errors[key]&&<span className="amb-error">{errors[key]}</span>}</div>)}{errors.totalSale&&<p className="amb-error">{errors.totalSale}</p>}<p className="amb-muted">Cash = notes + expenses − counter cash. Total = cash + UPI + card.</p><button className="amb-button primary" type="submit">Save daily sales</button></aside>
+      <div className="amb-sale-bar"><div><small>Daily sales total</small><b>{money(data.totalSale)}</b></div><button className="amb-button primary" type="button" onClick={()=>document.getElementById("sales-review")?.scrollIntoView({behavior:"smooth",block:"start"})}>Review &amp; save</button></div>
+    </form>
+  </section>;
 };
-
 export default DataSubmission;

@@ -1,101 +1,63 @@
-import React, { useState } from "react";
-import { Outlet, Link } from "react-router-dom";
-import AdminLink from "../AdminLink";
+import React, { useEffect, useState } from "react";
+import { Outlet, NavLink, useLocation } from "react-router-dom";
+import { FiGrid, FiShoppingBag, FiFileText, FiBox, FiMenu, FiX, FiLogOut, FiCreditCard } from "react-icons/fi";
+import { adminEmails } from "../../../adminEmails";
+import { ThemeButton } from "../Theme";
 
-const AppLayout = ({ user, handleLogout, fallbackImage }) => {
-    const [sidebarOpen, setSidebarOpen] = useState(false);
-    const [pageTitle, setPageTitle] = useState("Dashboard");
+const shops = [
+  { name: "The Juice Hut", path: "/submit/juice-hut", initials: "JH", tone: "juice" },
+  { name: "Bubble Tea N Cotton Candy", path: "/submit/bubble-tea", initials: "BT", tone: "bubble" },
+  { name: "Coffee N Candy", path: "/submit/coffee-candy", initials: "CC", tone: "coffee" },
+];
+const baseLinks = [
+  { name: "Overview", path: "/dashboard", icon: FiGrid, admin: true, short: "Home" },
+  { name: "Your stores", path: "/shopSelection", icon: FiShoppingBag, short: "Sales" },
+];
+const operations = [
+  { name: "Sales records", path: "/testing", icon: FiFileText, short: "Records", admin: true },
+  { name: "Daily expenses", path: "/daily-spends", icon: FiCreditCard, admin: true },
+  { name: "Inventory", path: "/inventory", icon: FiBox, short: "Stock", admin: true },
+];
 
-
-    const toggleSidebar = () => {
-        setSidebarOpen(!sidebarOpen);
-    };
-
-    return (
-        <div className={`App ${sidebarOpen ? "sidebar-open" : ""}`}>
-            {user && (
-                <>
-                    <div className="navbar">
-                        <span className="material-symbols-outlined hamburger" onClick={toggleSidebar}>
-                            {sidebarOpen ? <svg xmlns="http://www.w3.org/2000/svg" height="30px" viewBox="0 -960 960 960" width="30px" fill="#1f1f1f"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" /></svg> : <svg xmlns="http://www.w3.org/2000/svg" height="30px" viewBox="0 -960 960 960" width="30px" fill="#1f1f1f"><path d="M120-680v-80h720v80H120Zm0 480v-80h720v80H120Zm0-240v-80h720v80H120Z" /></svg>}
-                        </span>
-                        <span className="text-2xl font-bold">{pageTitle}</span>
-                        <div className="user-info">
-                            <img src={user.photoURL ? user.photoURL : fallbackImage} alt="User" className="user-image" />
-                        </div>
-                    </div>
-                    <div className={`sidebar ${sidebarOpen ? "open" : ""}`}>
-                        <nav className="nav">
-                            <ul>
-                                <AdminLink user={user}>
-                                    <li>
-                                        <Link to="/dashboard" onClick={() => { setPageTitle("Dashboard"); toggleSidebar(); }}>
-                                            Dashboard
-                                        </Link>
-                                    </li>
-                                </AdminLink>
-                                <li>
-                                    <Link to="/submit/juice-hut" onClick={() => { setPageTitle("The Juice Hut"); toggleSidebar(); }}>
-                                        The Juice Hut
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link to="/submit/bubble-tea" onClick={() => { setPageTitle("Bubble Tea"); toggleSidebar(); }}>
-                                        Bubble Tea N Cotton Candy
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link to="/submit/coffee-candy" onClick={() => { setPageTitle("Coffee N Candy"); toggleSidebar(); }}>
-                                        Coffee N Candy
-                                    </Link>
-                                </li>
-                                <AdminLink user={user}>
-                                    <li>
-                                        <Link to="/testing" onClick={() => { setPageTitle("Testing"); toggleSidebar(); }}>
-                                            Testing
-                                        </Link>
-                                    </li>
-                                </AdminLink>
-                                {/* <AdminLink user={user}>
-                                    <li>
-                                        <Link to="/data" onClick={() => { setPageTitle("Data Upload"); toggleSidebar(); }}>
-                                            Data Upload
-                                        </Link>
-                                    </li>
-                                </AdminLink> */}
-                                <AdminLink user={user}>
-                                    <li>
-                                        <Link to="/daily-spends" onClick={() => { setPageTitle("Daily Spends"); toggleSidebar(); }}>
-                                            Daily Spends
-                                        </Link>
-                                    </li>
-                                </AdminLink>
-                                <AdminLink user={user}>
-                                    <li>
-                                        <Link to="/inventory" onClick={() => { setPageTitle("Inventory"); toggleSidebar(); }}>
-                                            Inventory
-                                        </Link>
-                                    </li>
-                                </AdminLink>
-                                <li style={{ marginTop: '40px' }}>
-                                    <button
-                                        onClick={handleLogout}
-                                        className="logout-btn"
-                                        style={{ padding: '10px 20px', color: '#000', borderRadius: '5px', fontSize: '16px', marginTop: '10px', background: 'none', border: '1px solid lightgrey', cursor: 'pointer' }}
-                                    >
-                                        Logout
-                                    </button>
-                                </li>
-                            </ul>
-                        </nav>
-                    </div>
-                </>
-            )}
-            <div className="content">
-                <Outlet />
-            </div>
-        </div>
-    );
-};
-
-export default AppLayout;
+export default function AppLayout({ user, handleLogout }) {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const admin = !!user && adminEmails.includes(user.email);
+  const allowed = list => list.filter(link => !link.admin || admin);
+  const links = [...allowed(baseLinks), ...shops, ...allowed(operations)];
+  const pageTitle = links.find(link => link.path === pathname)?.name || "AMB Sales";
+  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const close = e => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [open]);
+  const nav = item => <NavLink key={item.path} to={item.path} onClick={() => setOpen(false)} className={({ isActive }) => "amb-navlink" + (isActive ? " selected" : "")}>
+    {item.icon ? <item.icon /> : <span className={"amb-store-mark " + item.tone}>{item.initials}</span>}
+    <span>{item.name}</span>
+  </NavLink>;
+  const mobileLinks = admin ? [baseLinks[0], baseLinks[1], operations[0], operations[2]] : [baseLinks[1], ...shops];
+  if (!user) return <main className="amb-noauth"><Outlet /></main>;
+  return <div className={"amb-layout" + (open ? " menu-open" : "")}>
+    <aside className="amb-sidebar" aria-label="All pages">
+      <div className="amb-brand"><span className="amb-logo">A.</span><div><strong>AMB Sales</strong><small>Operations workspace</small></div><button type="button" className="amb-menu-close amb-button" aria-label="Close navigation" onClick={() => setOpen(false)}><FiX /></button></div>
+      <div className="amb-nav-section">Workspace</div>{allowed(baseLinks).map(nav)}
+      <div className="amb-nav-section">Store sales</div>{shops.map(nav)}
+      {!!allowed(operations).length && <><div className="amb-nav-section">Operations</div>{allowed(operations).map(nav)}</>}
+      <div className="amb-account"><span className="amb-avatar">{(user.displayName || user.email || "U").slice(0, 2).toUpperCase()}</span><div><strong>{user.displayName || user.email}</strong><small>{admin ? "Administrator" : "Team member"}</small></div></div>
+      <button type="button" className="amb-signout" onClick={handleLogout}><FiLogOut /> Sign out</button>
+    </aside>
+    {open && <button className="amb-scrim" aria-label="Close navigation" onClick={() => setOpen(false)} />}
+    <main className="amb-main">
+      <header className="amb-topbar"><span className="amb-mobile-logo amb-logo">A.</span><div className="amb-crumb"><span>Workspace / </span><strong>{pageTitle}</strong></div><ThemeButton /><span className="amb-avatar desktop-avatar">{(user.displayName || user.email || "U").slice(0, 2).toUpperCase()}</span></header>
+      <div className={"amb-workspace" + (pathname.startsWith("/submit/") ? " amb-sales-workspace" : "")}><Outlet /></div>
+    </main>
+    <nav className="amb-bottom" aria-label="Mobile navigation">
+      {mobileLinks.map(item => <NavLink key={item.path} to={item.path} className={({isActive}) => "amb-bottom-link" + (isActive || (item.path === "/shopSelection" && admin && pathname.startsWith("/submit/")) ? " selected" : "")}>
+        {item.icon ? <item.icon /> : <span className={"amb-store-mark " + item.tone}>{item.initials}</span>}<span>{item.short || item.initials || item.name}</span>
+      </NavLink>)}
+      <button type="button" className="amb-bottom-link" aria-expanded={open} aria-label="Open all pages" onClick={() => setOpen(v => !v)}><FiMenu/><span>More</span></button>
+    </nav>
+  </div>;
+}

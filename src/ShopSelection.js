@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth } from "./firebase";
-import "./ShopSelection.css";
+
 
 const ShopSelection = () => {
     const [user] = useAuthState(auth);
@@ -14,27 +14,13 @@ const ShopSelection = () => {
     ];
     console.log("user", user)
 
-    return (
-        <div className="shop-selection-container">
-
-            {/* WELCOME USER */}
-            {user && (
-                <h3 className="welcome-text">
-                    Welcome, {user.displayName || user.email}
-                </h3>
-            )}
-
-            <h2>Please Select a Shop</h2>
-
-            <ul className="shop-list">
-                {shops.map((shop) => (
-                    <li key={shop.name} className="shop-item">
-                        <Link to={shop.path}>{shop.name}</Link>
-                    </li>
-                ))}
-            </ul>
-        </div>
-    );
+    return <section className="amb-page">
+      <div className="amb-intro"><div><h1>Your stores</h1><p>Choose a location to record daily sales and reconcile your counter.</p></div></div>
+      <div className="amb-store-grid">{shops.map((shop,i) => <article key={shop.path} className={"amb-panel amb-store-card "+["juice","bubble","coffee"][i]}>
+        <span className="amb-store-mark large">{["JH","BT","CC"][i]}</span><h2>{shop.name}</h2>
+        <p>Daily sales & counter reconciliation</p>
+        <Link className="amb-button store-action" to={shop.path}>Record sales</Link>
+      </article>)}</div>
+    </section>;
 };
-
 export default ShopSelection;

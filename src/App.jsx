@@ -8,17 +8,18 @@ import Dashboard from "./Dashboard";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 import TestFirestoreConnection from "./TestFirestoreConnection";
 import "./App.css";
+import "./Premium.css";
+import { ThemeProvider, useTheme } from "./components/common/Theme";
 import AppLayout from "./components/common/AppLayout/AppLayout";
 import ShopSelection from "./ShopSelection";
 import { ToastContainer } from "react-toastify";
 import useInactivityTimeout from "./components/common/useInactivityTimeout";
-import JsonDataSubmission from "./JsonDataSubmission";
 import DailySpends from "./DailySpends";
 import InventoryPage from "./InventoryPage";
 
-const App = () => {
+const AppContent = () => {
+  const { theme } = useTheme();
   const [user, setUser] = useState(null);
-  const [fallbackImage, setFallbackImage] = useState("");
 
   const handleLogout = () => {
     signOut(auth).then(() => {
@@ -30,15 +31,10 @@ const App = () => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
-      if (currentUser && !fallbackImage) {
-        const randomImage = `https://www.fakemail.net/avatars/avat_${String(
-          Math.floor(Math.random() * 35) + 1
-        ).padStart(3, "0")}.png`;
-        setFallbackImage(randomImage);
-      }
+
     });
     return unsubscribe;
-  }, [fallbackImage]);
+  }, []);
 
   useInactivityTimeout(
     handleLogout,
@@ -51,7 +47,7 @@ const App = () => {
 
   return (
     <BrowserRouter>
-      <ToastContainer />
+      <ToastContainer theme={theme} />
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route
@@ -59,7 +55,6 @@ const App = () => {
             <AppLayout
               user={user}
               handleLogout={handleLogout}
-              fallbackImage={fallbackImage}
             />
           }
         >
@@ -86,7 +81,7 @@ const App = () => {
             path="/submit/juice-hut"
             element={
               <ProtectedRoute>
-                <DataSubmission shopName="The Juice Hut" />
+                <DataSubmission key="The Juice Hut" shopName="The Juice Hut" />
               </ProtectedRoute>
             }
           />
@@ -94,7 +89,7 @@ const App = () => {
             path="/submit/bubble-tea"
             element={
               <ProtectedRoute>
-                <DataSubmission shopName="Bubble Tea N Cotton Candy" />
+                <DataSubmission key="Bubble Tea N Cotton Candy" shopName="Bubble Tea N Cotton Candy" />
               </ProtectedRoute>
             }
           />
@@ -102,7 +97,7 @@ const App = () => {
             path="/submit/coffee-candy"
             element={
               <ProtectedRoute>
-                <DataSubmission shopName="Coffee N Candy" />
+                <DataSubmission key="Coffee N Candy" shopName="Coffee N Candy" />
               </ProtectedRoute>
             }
           />
@@ -140,4 +135,4 @@ const App = () => {
   );
 };
 
-export default App;
+export default function App() { return <ThemeProvider><AppContent /></ThemeProvider>; }

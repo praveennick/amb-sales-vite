@@ -4,6 +4,7 @@ import { auth } from "./firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import { money } from "./components/SalesAnalytics";
 
 const TestFirestoreConnection = () => {
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -61,117 +62,11 @@ const TestFirestoreConnection = () => {
     fetchData(); // Fetch data when the selected date changes
   }, [selectedDate, user]);
 
-  const containerStyles = {
-    padding: "20px",
-    maxWidth: "100%",
-    boxSizing: "border-box",
-  };
-
-  const headerStyles = {
-    backgroundColor: "#f2f2f2",
-    padding: "10px",
-    fontSize: "1.2em",
-  };
-
-  const datePickerContainerStyles = {
-    marginBottom: "20px",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-start",
-  };
-
-  const datePickerLabelStyles = {
-    marginBottom: "10px",
-  };
-
-  const tableStyles = {
-    width: "100%",
-    borderCollapse: "collapse",
-    marginBottom: "20px",
-  };
-
-  const thStyles = {
-    backgroundColor: "#4CAF50",
-    color: "white",
-    padding: "8px",
-    textAlign: "left",
-    fontSize: "1em",
-  };
-
-  const tdStyles = {
-    padding: "8px",
-    borderBottom: "1px solid #ddd",
-    fontSize: "0.9em",
-    wordBreak: "break-word", // Ensures content wraps nicely on smaller screens
-  };
-
-  const orderedFields = [
-    "shopName",
-    "upi",
-    "card",
-    "notes500",
-    "notes200",
-    "notes100",
-    "notes50",
-    "notes20",
-    "notes10",
-    "counterCash",
-    "expenses",
-    "cash",
-    "totalSale",
-    "posSale",
-    "remaining",
-    "cashGiven",
-    "submissionDate",
-    "submittedBy",
-  ];
-  const adjustedDate = new Date(selectedDate.getTime() - selectedDate.getTimezoneOffset() * 60000);
-  return (
-    <div style={containerStyles}>
-      <h2>Fetch Data for All Shops</h2>
-      <div style={datePickerContainerStyles}>
-        <label style={datePickerLabelStyles}>Select Date: </label>
-        <DatePicker
-          selected={new Date(selectedDate.getTime() + selectedDate.getTimezoneOffset() * 60000)}
-          onChange={(date) => setSelectedDate(date)}
-          dateFormat="dd-MM-yyyy"
-        />
-
-      </div>
-      <div>
-        {/* <h3>Data for {adjustedDate.toDateString()}:</h3> */}
-        {Object.keys(data).length > 0 ? (
-          Object.keys(data).map((shopName) => (
-            <div key={shopName} style={{ marginBottom: "30px" }}>
-              <h4 style={headerStyles}>{shopName}</h4>
-              {data[shopName] ? (
-                <table style={tableStyles}>
-                  <thead>
-                    <tr>
-                      <th style={thStyles}>Field</th>
-                      <th style={thStyles}>Value</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {orderedFields.map((key) => (
-                      <tr key={key}>
-                        <td style={tdStyles}>{key}</td>
-                        <td style={tdStyles}>{data[shopName][key] || "N/A"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <p>No data available for this date.</p>
-              )}
-            </div>
-          ))
-        ) : (
-          <p>No data available for the selected date.</p>
-        )}
-      </div>
-    </div>
-  );
+  const [selectedShop,setSelectedShop] = useState(shops[1]);
+  const record = data[selectedShop];
+  const fields = [["upi","UPI"],["card","Card"],["cash","Cash sales"],["totalSale","Total sales"],["posSale","POS sales"],["remaining","Difference from POS"],["counterCash","Counter cash"],["expenses","Expenses"],["cashGiven","Cash given"]];
+  return <section className="amb-page"><div className="amb-intro"><div><h1>Sales records</h1><p>Review the original daily entries for each store.</p></div><label className="amb-field">Sales date<DatePicker selected={new Date(selectedDate.getTime()+selectedDate.getTimezoneOffset()*60000)} onChange={date=>date&&setSelectedDate(date)} dateFormat="dd-MM-yyyy"/></label></div>
+    <div className="amb-record-layout"><section className="amb-panel amb-record-select"><h2>Stores</h2>{shops.map((name,i)=><button key={name} type="button" className={selectedShop===name?"active":""} onClick={()=>setSelectedShop(name)}><span className={"amb-store-mark "+["juice","bubble","coffee"][i]}>{["JH","BT","CC"][i]}</span><span><strong>{name}</strong><small>{data[name]?money(data[name].totalSale):"No record"}</small></span></button>)}</section>
+    <section className="amb-panel amb-record-detail"><h2>{selectedShop}</h2>{record?<><p className="amb-muted">{record.submissionDate || "Daily submission"}</p><div className="amb-record-total"><span>Total sales</span><b>{money(record.totalSale)}</b></div><div className="amb-record-columns"><div><h3>Payments & reconciliation</h3>{fields.map(([key,label])=><div className="amb-receipt-row" key={key}><span>{label}</span><b>{record[key]==null||record[key]===""?"—":money(record[key])}</b></div>)}</div><div><h3>Cash denominations</h3>{[500,200,100,50,20,10].map(n=><div className="amb-receipt-row" key={n}><span>₹{n} notes</span><b>{record["notes"+n]??"—"}</b></div>)}</div></div><p className="amb-muted amb-wrap">Submitted by {record.submittedBy || "—"}</p></>:<div className="amb-empty">No sales recorded for this store and date.</div>}</section></div></section>;
 };
-
 export default TestFirestoreConnection;
