@@ -164,7 +164,7 @@ export default function DataSubmission({ shopName }) {
     }
   }
   return (
-    <form onSubmit={submit} className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+    <form onSubmit={submit} className="sales-entry grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
       {confirmationDialog}
       <fieldset disabled={saving} className="min-w-0 space-y-6">
         <section className="panel border-t-4 border-t-violet-500">
@@ -218,7 +218,7 @@ export default function DataSubmission({ shopName }) {
           </div>
         </section>
       </fieldset>
-      <aside className="panel space-y-5 xl:sticky xl:top-26">
+      <aside id="sales-review" className="panel sales-review space-y-5 xl:sticky xl:top-26">
         <div>
           <p className="flex items-center gap-2 text-sm font-medium text-violet-600">
             <FaWallet aria-hidden="true" />
@@ -253,6 +253,10 @@ export default function DataSubmission({ shopName }) {
           {saving ? "Saving sales…" : "Save daily sales"}
         </button>
       </aside>
+      <div className="mobile-sale-review">
+        <div><small>Daily sales total</small><strong>{currency(totals.totalSale)}</strong></div>
+        <button type="button" className="btn-primary" onClick={() => document.getElementById("sales-review")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Review &amp; save</button>
+      </div>
     </form>
   );
 }

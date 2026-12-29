@@ -1,3 +1,4 @@
+import ThemeToggle from "../components/common/ThemeToggle";
 import { useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import {
@@ -51,8 +52,8 @@ export default function Login() {
     );
   }
   return (
-    <main className="grid min-h-dvh lg:grid-cols-2">
-      <section className="hidden flex-col justify-between bg-linear-to-br from-slate-950 via-indigo-950 to-violet-900 p-12 text-white lg:flex xl:p-20">
+    <main className="premium-login grid min-h-dvh lg:grid-cols-2">
+      <section className="login-brand hidden flex-col justify-between bg-linear-to-br from-slate-950 via-indigo-950 to-violet-900 p-12 text-white lg:flex xl:p-20">
         <div className="text-xl font-bold">
           AMB Sales
           <span className="ml-3 text-sm font-normal text-cyan-300">
@@ -80,7 +81,8 @@ export default function Login() {
           Built for your everyday operations.
         </p>
       </section>
-      <section className="flex items-center justify-center px-5 py-12 sm:px-10">
+      <section className="login-form relative flex items-center justify-center px-5 py-12 sm:px-10">
+        <div className="absolute right-4 top-4"><ThemeToggle /></div>
         <div className="w-full max-w-md">
           <div className="mb-10 flex items-center gap-3 lg:hidden">
             <span className="flex size-10 items-center justify-center rounded-xl bg-violet-700 font-bold text-white">

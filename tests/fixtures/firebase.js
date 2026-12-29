@@ -1,5 +1,6 @@
 import { localDate, documentDate } from "../../src/lib/format";
 const listeners = new Set();
+export const app = {};
 export const auth = {},
   db = {};
 export class GoogleAuthProvider {}

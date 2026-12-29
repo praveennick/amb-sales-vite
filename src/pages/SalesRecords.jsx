@@ -216,11 +216,11 @@ export default function SalesRecords() {
         <LoadingSpinner />
       ) : (
         <div className="grid items-start gap-5 xl:grid-cols-3">
-          {shops.map((shop) => {
+          {shops.map((shop, index) => {
             const record = records.find((item) => item.shopName === shop.name);
             return (
-              <section className="panel" key={shop.name}>
-                <h3 className="mb-4 font-semibold">{shop.name}</h3>
+              <section className={"panel record-card store-" + index} key={shop.name}>
+                <h3 className="mb-4 flex items-center gap-3 font-semibold"><span className="record-store-mark">{shop.initials}</span>{shop.name}</h3>
                 {record ? (
                   <>
                     <p className="mb-5 text-2xl font-semibold text-violet-800">

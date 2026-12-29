@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/auth";
+import ThemeToggle from "./ThemeToggle";
 import LoadingSpinner from "./LoadingSpinner/LoadingSpinner";
 import { FaClock, FaSignOutAlt, FaUserShield } from "react-icons/fa";
 export default function ProtectedRoute({ children, adminOnly = false }) {
@@ -15,12 +16,11 @@ export default function ProtectedRoute({ children, adminOnly = false }) {
   if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
   if (!isAuthorized)
     return (
-      <main className="relative grid min-h-dvh place-items-center overflow-hidden bg-linear-to-br from-indigo-50 via-white to-fuchsia-50 p-5">
-        <div className="absolute -top-24 -right-24 size-72 rounded-full bg-violet-200/40 blur-3xl" />
-        <div className="absolute -bottom-24 -left-24 size-72 rounded-full bg-cyan-200/40 blur-3xl" />
+      <main className="pending-access relative grid min-h-dvh place-items-center p-5">
+        <div className="absolute top-4 right-4"><ThemeToggle /></div>
         <section
           role="alert"
-          className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-white bg-white/90 p-6 shadow-2xl shadow-indigo-200/50 backdrop-blur sm:p-10"
+          className="panel relative w-full max-w-lg overflow-hidden p-6 sm:p-10"
         >
           <div className="flex items-center gap-3">
             <span className="flex size-11 items-center justify-center rounded-2xl bg-linear-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-200">

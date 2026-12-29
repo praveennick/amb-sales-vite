@@ -1,6 +1,8 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
+import ThemeProvider from "./context/ThemeProvider";
+import { useTheme } from "./context/theme";
 import AuthProvider from "./context/AuthProvider";
 import { useAuth } from "./context/auth";
 import ProtectedRoute from "./components/common/ProtectedRoute";
@@ -26,12 +28,13 @@ function Home() {
     />
   );
 }
-export default function App() {
+function ThemedApp() {
+  const { theme } = useTheme();
   return (
     <ErrorBoundary>
       <AuthProvider>
         <BrowserRouter>
-          <ToastContainer limit={3} />
+          <ToastContainer limit={3} theme={theme} />
           <Suspense fallback={<LoadingSpinner fullScreen />}>
             <Routes>
               <Route path="/login" element={<Login />} />
@@ -79,4 +82,8 @@ export default function App() {
       </AuthProvider>
     </ErrorBoundary>
   );
+}
+
+export default function App() {
+  return <ThemeProvider><ThemedApp /></ThemeProvider>;
 }

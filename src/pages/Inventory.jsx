@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  FaBoxes,
   FaPlus,
   FaCube,
   FaExclamationTriangle,
@@ -174,14 +173,10 @@ export default function InventoryPage() {
     }
   }
   return (
-    <div className="space-y-6">
+    <div className="inventory-page space-y-6">
       <div className="page-hero flex flex-wrap items-end justify-between gap-4">
         <div className="hero-orb" />
         <div>
-          <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-cyan-300">
-            <FaBoxes aria-hidden="true" />
-            STOCK, SORTED
-          </p>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight">
             Store inventory
           </h2>
@@ -222,7 +217,7 @@ export default function InventoryPage() {
           </button>
         </div>
       )}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="stock-kpis grid gap-4 sm:grid-cols-3">
         {[
           ["Total items", items.length],
           ["Low stock", items.filter((item) => stockLeft(item) <= 5).length],
@@ -236,7 +231,7 @@ export default function InventoryPage() {
           ];
           return (
             <section
-              className={`panel bg-linear-to-br ${tones[index]}`}
+              className={`panel kpi-card kpi-${index} bg-linear-to-br ${tones[index]}`}
               key={label}
             >
               <Icon className="mb-4 text-2xl" aria-hidden="true" />
@@ -293,7 +288,7 @@ export default function InventoryPage() {
           </form>
         </details>
         <section className="min-w-0 space-y-4">
-          <div className="flex flex-wrap gap-3">
+          <div className="stock-toolbar flex gap-3">
             <input
               type="search"
               className="field flex-1"
@@ -310,7 +305,7 @@ export default function InventoryPage() {
               <FaSyncAlt aria-hidden="true" /> Refresh
             </button>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="stock-filters flex flex-wrap gap-2">
             {[
               ["all", "All items"],
               ["low", "Low · ≤ 5"],
@@ -338,15 +333,13 @@ export default function InventoryPage() {
           ) : (
             <div className="grid items-start gap-4 2xl:grid-cols-2">
               {filtered.map((item) => (
-                <article key={item.id} className="panel">
+                <article key={item.id} className="panel stock-card">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                       <h3 className="break-words font-semibold capitalize">
                         {item.name}
                       </h3>
-                      <p className="mt-1 text-xs text-slate-400">
-                        Measured in {item.unit}
-                      </p>
+                      <p className="stock-meta"><span className={"stock-status " + (stockLeft(item) <= 5 ? "low" : stockLeft(item) <= 20 ? "mid" : "high")}>{stockLeft(item) <= 5 ? "Low" : stockLeft(item) <= 20 ? "Medium" : "Good"}</span>{item.unit}</p>
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-xs text-slate-500">Remaining</p>
@@ -378,7 +371,7 @@ export default function InventoryPage() {
                     </form>
                   ) : (
                     <>
-                      <dl className="my-5 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3">
+                      <details className="stock-details"><summary>Stock movements</summary><dl className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3">
                         {quantities.map((key) => (
                           <div key={key}>
                             <dt className="text-xs text-slate-500">
@@ -389,8 +382,8 @@ export default function InventoryPage() {
                             </dd>
                           </div>
                         ))}
-                      </dl>
-                      <div className="flex gap-2">
+                      </dl></details>
+                      <div className="stock-actions">
                         <button
                           className="btn-secondary flex-1"
                           disabled={busy}
@@ -402,7 +395,7 @@ export default function InventoryPage() {
                           <FaPen aria-hidden="true" /> Edit
                         </button>
                         <button
-                          className="btn-secondary text-red-700"
+                          className="btn-danger"
                           disabled={busy}
                           onClick={() => setDeleting(item.id)}
                         >

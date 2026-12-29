@@ -5,6 +5,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 const mock = fileURLToPath(new URL("./fixtures/firebase.js", import.meta.url));
 export default defineConfig({
+  define: { "import.meta.env.VITE_FIREBASE_VAPID_KEY": JSON.stringify("") },
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: [

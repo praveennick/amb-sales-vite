@@ -6,7 +6,6 @@ import {
   FaStore,
   FaFileDownload,
   FaSyncAlt,
-  FaBolt,
   FaCashRegister,
   FaMoneyBillWave,
   FaMobileAlt,
@@ -25,7 +24,8 @@ import {
   submissionStatusDate,
 } from "../lib/format";
 import { readSales } from "../services/reports";
-import SalesChart from "../components/charts/SalesChart";
+import StoreTrend from "../components/charts/StoreTrend";
+import { buildStoreSeries } from "../lib/analytics";
 import LoadingSpinner from "../components/common/LoadingSpinner/LoadingSpinner";
 import ToastHandler from "../components/common/ToastHandler";
 const metrics = [
@@ -38,6 +38,7 @@ const metrics = [
   ["remaining", "Difference from POS", FaBalanceScale],
 ];
 export default function Dashboard() {
+  const [metric, setMetric] = useState("totalSale");
   const [clock, setClock] = useState(() => new Date());
   const statusDate = submissionStatusDate(clock);
   const [range, setRange] = useState(() => presetRange("week"));
@@ -116,25 +117,12 @@ export default function Dashboard() {
     .filter((record) => record.isoDate === localDate(before))
     .reduce((sum, record) => sum + (Number(record.totalSale) || 0), 0);
   const chartSeries = useMemo(
-    () =>
-      Object.fromEntries(
-        metrics.map(([key]) => {
-          const values = new Map(
-            data.map((record) => [
-              record.isoDate + record.shopName,
-              Number(record[key]) || 0,
-            ]),
-          );
-          return [
-            key,
-            shops.map((shop) => ({
-              name: shop.name,
-              data: dates.map((date) => values.get(date + shop.name) || 0),
-            })),
-          ];
-        }),
-      ),
-    [data, dates],
+    () => buildStoreSeries(data, dates, shops, metric),
+    [data, dates, metric],
+  );
+  const metricTitle = metrics.find(([key]) => key === metric)[1];
+  const metricValues = chartSeries.flatMap((entry) =>
+    entry.data.filter((value) => value !== null),
   );
   async function download() {
     if (exporting) return;
@@ -153,9 +141,6 @@ export default function Dashboard() {
       <div className="page-hero flex flex-wrap items-end justify-between gap-4">
         <div className="hero-orb" />
         <div>
-          <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-cyan-300">
-            <FaBolt aria-hidden="true" /> BUSINESS AT A GLANCE
-          </p>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
             Sales overview
           </h2>
@@ -231,12 +216,19 @@ export default function Dashboard() {
         </button>
       </section>
       {!loading && !error && (
-        <section className={`panel flex items-start gap-3 ${missingForStatus.length ? "border-amber-200 bg-amber-50" : "border-emerald-200 bg-emerald-50"}`}>
-          <FaExclamationCircle className={missingForStatus.length ? "mt-0.5 shrink-0 text-amber-600" : "mt-0.5 shrink-0 text-emerald-600"} aria-hidden="true" />
+        <section
+          className={`panel flex items-start gap-3 ${missingForStatus.length ? "border-amber-200 bg-amber-50" : "border-emerald-200 bg-emerald-50"}`}
+        >
+          <FaExclamationCircle
+            className={
+              missingForStatus.length
+                ? "mt-0.5 shrink-0 text-amber-600"
+                : "mt-0.5 shrink-0 text-emerald-600"
+            }
+            aria-hidden="true"
+          />
           <div>
-            <h3 className="font-semibold">
-              Yesterday’s submission status
-            </h3>
+            <h3 className="font-semibold">Yesterday’s submission status</h3>
             <p className="mt-0.5 text-xs text-slate-500">
               Business day closes at 12:00 AM IST.
             </p>
@@ -266,7 +258,7 @@ export default function Dashboard() {
         <LoadingSpinner />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="dashboard-kpis grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[
               [
                 "Selected period",
@@ -307,7 +299,7 @@ export default function Dashboard() {
               ];
               return (
                 <section
-                  className={`panel bg-linear-to-br ${tones[index]}`}
+                  className={`panel kpi-card kpi-${index} bg-linear-to-br ${tones[index]}`}
                   key={label}
                 >
                   <span className="mb-5 flex size-11 items-center justify-center rounded-2xl bg-white shadow-sm">
@@ -327,7 +319,7 @@ export default function Dashboard() {
               <FaStore className="text-violet-500" aria-hidden="true" />
               Store breakdown
             </h3>
-            <div className="grid gap-5 md:grid-cols-3">
+            <div className="store-breakdown grid gap-5 md:grid-cols-3">
               {shops.map((shop) => (
                 <div
                   className={`rounded-2xl p-4 ${shop.color}`}
@@ -335,23 +327,29 @@ export default function Dashboard() {
                 >
                   <p className="text-sm text-slate-500">{shop.name}</p>
                   <p className="mt-2 text-xl font-semibold">
-                    {currency(
-                      data
-                        .filter((record) => record.shopName === shop.name)
-                        .reduce(
-                          (sum, record) =>
-                            sum + (Number(record.totalSale) || 0),
-                          0,
-                        ),
-                    )}
+                    {data.some((record) => record.shopName === shop.name)
+                      ? currency(
+                          data
+                            .filter((record) => record.shopName === shop.name)
+                            .reduce(
+                              (sum, record) =>
+                                sum + (Number(record.totalSale) || 0),
+                              0,
+                            ),
+                        )
+                      : "—"}
                   </p>
                   <p className="mt-2 text-xs text-slate-400">
                     Yesterday:{" "}
-                    {currency(
-                      yesterdayData.find(
-                        (record) => record.shopName === shop.name,
-                      )?.totalSale,
-                    )}
+                    {yesterdayData.some(
+                      (record) => record.shopName === shop.name,
+                    )
+                      ? currency(
+                          yesterdayData.find(
+                            (record) => record.shopName === shop.name,
+                          )?.totalSale,
+                        )
+                      : "—"}
                   </p>
                 </div>
               ))}
@@ -362,34 +360,40 @@ export default function Dashboard() {
               No sales recorded for this period. Choose another date range.
             </div>
           ) : (
-            <div className="grid gap-6 xl:grid-cols-2">
-              {metrics.map(([key, title, Icon]) => (
-                <section
-                  className={`panel ${key === "totalSale" ? "xl:col-span-2" : ""}`}
-                  key={key}
-                >
-                  <div className="mb-5 flex flex-wrap justify-between gap-2">
-                    <h3 className="flex items-center gap-2 font-semibold">
-                      <Icon className="text-violet-500" aria-hidden="true" />
-                      {title}
-                    </h3>
-                    <span className="font-semibold text-violet-800">
-                      {currency(
-                        data.reduce(
-                          (sum, item) => sum + (Number(item[key]) || 0),
-                          0,
-                        ),
-                      )}
-                    </span>
-                  </div>
-                  <SalesChart
-                    dates={dates}
-                    series={chartSeries[key]}
-                    label={title}
-                  />
-                </section>
-              ))}
-            </div>
+            <section className="panel analytics-panel">
+              <div className="analytics-header">
+                <div>
+                  <h3>{metricTitle}</h3>
+                  <strong>
+                    {metricValues.length
+                      ? currency(
+                          metricValues.reduce((sum, value) => sum + value, 0),
+                        )
+                      : "—"}
+                  </strong>
+                </div>
+                <label className="metric-select">
+                  <span className="field-label">Sales metric</span>
+                  <select
+                    className="field"
+                    value={metric}
+                    onChange={(event) => setMetric(event.target.value)}
+                  >
+                    {metrics.map(([key, title]) => (
+                      <option key={key} value={key}>
+                        {title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <StoreTrend
+                key={metric}
+                dates={dates}
+                series={chartSeries}
+                label={metricTitle}
+              />
+            </section>
           )}
         </>
       )}

@@ -54,6 +54,8 @@ test("charts show weekdays and signed POS differences without .00", async ({
   await expect(
     page.getByRole("button", { name: "Export Excel" }),
   ).toBeEnabled();
+  await page.getByLabel("Sales metric").selectOption("remaining");
+  await page.getByRole("button", { name: "Daily totals", exact: true }).click();
   const chart = page.locator("section").filter({
     has: page.getByRole("heading", {
       name: "Difference from POS",
@@ -65,7 +67,7 @@ test("charts show weekdays and signed POS differences without .00", async ({
   await expect(
     chart.locator("svg[role=group] text").filter({ hasText: "Mon" }),
   ).toHaveCount(1);
-  const bar = chart.getByRole("button").first();
+  const bar = chart.locator("svg[role=group]").getByRole("button").first();
   await expect(bar.locator("text")).toHaveText("-₹50");
   await bar.click();
   await expect(chart.getByRole("status")).toContainText("-₹50");
@@ -88,4 +90,50 @@ test("charts show weekdays and signed POS differences without .00", async ({
     path: info.outputPath("dashboard.png"),
     fullPage: true,
   });
+});
+
+test("all shops are visible, theme persists and inventory actions fit mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/dashboard");
+  const chart = page.locator(".analytics-panel");
+  await expect(chart).toBeVisible();
+  for (const name of [
+    "The Juice Hut",
+    "Bubble Tea N Cotton Candy",
+    "Coffee N Candy",
+  ]) {
+    await expect(
+      chart.locator(".store-summary").filter({ hasText: name }),
+    ).toBeVisible();
+  }
+  await chart.getByRole("button", { name: "By store" }).click();
+  await expect(chart.locator(".comparison-track")).toHaveCount(3);
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page
+    .getByRole("navigation", { name: "Quick navigation" })
+    .getByRole("link", { name: "Stock" })
+    .click();
+  const card = page.getByRole("article").filter({ hasText: "Sugar" });
+  await expect(card).toBeVisible();
+  const actions = await card
+    .locator(".stock-actions button")
+    .evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const { top, left, right, width } = button.getBoundingClientRect();
+        return { top, left, right, width };
+      }),
+    );
+  expect(actions[0].top).toBe(actions[1].top);
+  expect(actions[0].width).toBe(actions[1].width);
+  expect(actions[1].right).toBeLessThanOrEqual(320);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  await card.getByText("Stock movements").click();
+  await expect(card.getByText("Opening stock", { exact: true })).toBeVisible();
 });

@@ -42,7 +42,7 @@ export default function NotificationToggle() {
       type="button"
       onClick={toggle}
       disabled={busy || !available || blocked}
-      className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-indigo-100/75 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+      className="premium-navlink w-full text-left disabled:cursor-not-allowed disabled:opacity-50"
       title={
         !available
           ? "Add VITE_FIREBASE_VAPID_KEY to enable notifications"

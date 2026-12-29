@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import {
-  FaBolt,
   FaGlassWhiskey,
   FaCoffee,
   FaCocktail,
@@ -11,13 +10,9 @@ import { shops } from "../lib/shops";
 export default function ShopSelection() {
   const { user } = useAuth();
   return (
-    <div className="space-y-8">
+    <div className="stores-page space-y-6">
       <section className="page-hero sm:p-10">
         <div className="hero-orb" />
-        <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-cyan-200">
-          <FaBolt aria-hidden="true" />
-          YOUR DAILY WORKSPACE
-        </p>
         <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
           Welcome, {user.displayName || user.email?.split("@")[0]}
         </h2>
@@ -38,7 +33,7 @@ export default function ShopSelection() {
             <Link
               key={shop.path}
               to={shop.path}
-              className="panel group flex flex-col transition-colors hover:border-violet-400"
+              className={"panel store-link store-" + index + " group flex flex-col transition-colors hover:border-violet-400"}
             >
               <span
                 className={`flex size-14 items-center justify-center rounded-2xl text-lg font-bold ${shop.color}`}

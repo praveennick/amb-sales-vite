@@ -158,7 +158,7 @@ export default function AdminAccess() {
     }
   }
   return (
-    <div className="space-y-6">
+    <div className="access-page space-y-6">
       {confirmationDialog}
       <div className="page-hero">
         <h2 className="flex items-center gap-3 text-2xl font-semibold">

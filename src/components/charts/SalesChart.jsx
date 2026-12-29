@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { currency, displayDate, weekday } from "../../lib/format";
-const colors = ["fill-violet-600", "fill-cyan-700", "fill-fuchsia-700"];
+const colors = ["chart-juice", "chart-bubble", "chart-coffee"];
 export default function SalesChart({ dates, series, label }) {
   const container = useRef(null);
   const [containerWidth, setContainerWidth] = useState(280);
@@ -235,7 +235,7 @@ export default function SalesChart({ dates, series, label }) {
                   </th>
                   {series.map((entry) => (
                     <td key={entry.name} className="p-2 tabular-nums">
-                      {currency(entry.data[index])}
+                      {entry.data[index] == null ? "—" : currency(entry.data[index])}
                     </td>
                   ))}
                 </tr>

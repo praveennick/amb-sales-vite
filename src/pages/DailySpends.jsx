@@ -1,6 +1,5 @@
 import DateField from "../components/common/DateField";
 import {
-  FaReceipt,
   FaPlus,
   FaSyncAlt,
   FaWallet,
@@ -184,10 +183,6 @@ export default function DailySpends() {
     <div className="space-y-6">
       <div className="page-hero">
         <div className="hero-orb" />
-        <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-cyan-300">
-          <FaReceipt aria-hidden="true" />
-          KEEP SPENDING IN SIGHT
-        </p>
         <h2 className="mt-2 text-2xl font-semibold tracking-tight">
           Daily expenses
         </h2>
@@ -284,8 +279,8 @@ export default function DailySpends() {
             <LoadingSpinner />
           ) : (
             <>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <section className="panel bg-linear-to-br from-fuchsia-50 to-violet-50">
+              <div className="expense-kpis grid gap-4 sm:grid-cols-2">
+                <section className="panel kpi-card kpi-0">
                   <FaWallet
                     className="mb-4 text-2xl text-fuchsia-500"
                     aria-hidden="true"
@@ -301,7 +296,7 @@ export default function DailySpends() {
                     {currency(monthlyTotal)}
                   </p>
                 </section>
-                <section className="panel bg-linear-to-br from-cyan-50 to-blue-50">
+                <section className="panel kpi-card kpi-1">
                   <FaReceipt
                     className="mb-4 text-2xl text-cyan-500"
                     aria-hidden="true"
