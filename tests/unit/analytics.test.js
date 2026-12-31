@@ -1,7 +1,10 @@
 import { test } from "node:test";
 import { deepEqual, equal } from "node:assert/strict";
-import { buildStoreSeries, reportedValue } from "../../src/lib/analytics.js";
-import { shops } from "../../src/lib/shops.js";
+import {
+  buildStoreSeries,
+  reportedValue,
+} from "../../src/features/sales/analytics.js";
+import { shops } from "../../src/shared/shops.js";
 
 test("all three stores have separate series; zero is distinct from missing", () => {
   const dates = ["2026-12-23", "2026-12-24"];

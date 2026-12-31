@@ -1,0 +1,79 @@
+.stock-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 5px;
+}
+.stock-status {
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 650;
+}
+.stock-status.low {
+  color: var(--low);
+  background: var(--low-bg);
+}
+.stock-status.mid {
+  color: var(--mid);
+  background: var(--mid-bg);
+}
+.stock-status.high {
+  color: var(--high);
+  background: var(--high-bg);
+}
+.stock-card {
+  padding: 14px;
+}
+.stock-card h3 {
+  overflow-wrap: anywhere;
+}
+.stock-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.stock-actions button {
+  width: 100%;
+  min-width: 0;
+}
+.stock-details {
+  margin: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.stock-details summary {
+  padding: 10px 0;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.stock-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.stock-filters button {
+  padding: 6px 3px;
+  font-size: 12px;
+  min-width: 0;
+}
+.premium-login .login-brand {
+  background: #18233b;
+}
+.premium-login .login-form {
+  background: var(--page);
+}
+.premium-login .login-form > div:last-child {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  border-radius: 18px;
+  padding: 32px;
+}

@@ -15,12 +15,11 @@ On Windows with PowerShell script restrictions, use `npm.cmd` instead of `npm`.
 
 ## Structure
 
-- `src/pages/`: login, store selection, sales entry, dashboard, expenses, inventory, and sales records.
-- `src/components/`: shared layout, loading/error states, and lightweight SVG charts.
-- `src/context/`: one shared Firebase authentication subscription and session state.
-- `src/services/`: database initialization, bounded report reads, and on-demand Excel export.
-- `src/lib/`: reusable store definitions, dates, currency, sales, and stock calculations.
-- `src/index.css`: Tailwind theme, base rules, and shared utility compositions.
+- `src/app/` contains the route tree and responsive application shell.
+- `src/features/` groups authentication, sales, expenses, inventory, admin access, and notifications with their related logic and Firestore repositories.
+- `src/shared/` contains store metadata, date and currency formatting, theme state, UI controls, and the shared SVG chart.
+- `src/services/` initializes Firestore and handles activity logging.
+- `src/styles/` contains Tailwind base styles, theme tokens, component styles, and responsive rules.
 - `tests/`: calculation tests, isolated browser fixtures, and production smoke tests.
 
 JSX uses `.jsx` files, so Vite no longer needs a custom JSX loader for `.js` files. Pages load on demand through React lazy/Suspense; database and Excel code are excluded from the initial login bundle. The chart UI uses SVG with Tailwind classes and accessible exact-value tables. The colorful theme combines dark indigo navigation, violet/cyan gradients, tinted summary cards, and section/action icons.
@@ -41,7 +40,7 @@ Dashboard reads use eight concurrent requests, deduplicate overlapping dates, de
 
 Every new account starts in a pending state and must be approved from **Admin access**. Dashboard, expenses, inventory, sales records, and admin management additionally require an admin role stored in Firestore. Follow [Firebase admin setup](docs/admin-access.md) before deploying this frontend. The first admin must be bootstrapped in Firebase; subsequent team and admin access is managed in the app. Sales records include confirmed deletion per store and date.
 
-The unused component that automatically imported JSON on mount was removed. `src/csvjson.json` is retained unchanged and is not loaded or submitted by the application.
+The unused component that automatically imported JSON on mount was removed. `data/historical-sales.json` is retained unchanged and is not loaded or submitted by the application.
 
 ## Validation
 
@@ -68,6 +67,6 @@ Firebase Cloud Messaging has no charge. Netlify Scheduled Functions are availabl
 
 Browser tests use installed Google Chrome in headless mode plus Playwright WebKit for the mobile date and chart checks. Install WebKit once with `npx playwright install webkit`. `test:e2e` uses a separate Vite configuration with an in-memory Firebase fixture; these aliases are not used by normal development or production. `test:rules` uses the Firebase Firestore emulator and requires Java 21 or newer. The tests exercise mobile and desktop navigation, route protection, approval checks, sales reconciliation and validation, inventory cancellation, expense CRUD, error recovery, and actual Excel downloads. Production smoke tests load the real built login screen at 320, 390, 768, and 1440 pixels with external requests blocked. Live sign-in and production database writes are not tested.
 
-The initial build before restructuring shipped 1,968.78 kB of JavaScript (558.94 kB gzip). The refactored login entry is approximately 459 kB (129 kB gzip); database code and Excel exports load separately. These are build-size measurements, not claims about live network latency. `dist/.vite/manifest.json` records the chunk graph.
+Vite's production manifest at `dist/.vite/manifest.json` records the chunk graph. The login entry is about 471 kB of JavaScript (132 kB gzip). Firestore, the signed-in shell, and Excel export load separately.
 
 Implementation references: [React lazy](https://react.dev/reference/react/lazy), [Vite dynamic import handling](https://vite.dev/guide/features), and [write-excel-file](https://github.com/catamphetamine/write-excel-file).

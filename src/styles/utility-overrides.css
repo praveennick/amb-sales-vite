@@ -1,0 +1,86 @@
+/* Existing Tailwind utility colors used throughout every route and dialog. */
+[data-theme="dark"]
+  :is(
+    .text-slate-950,
+    .text-slate-900,
+    .text-slate-800,
+    .text-slate-700,
+    .text-slate-600
+  ) {
+  color: var(--ink);
+}
+[data-theme="dark"] :is(.text-slate-500, .text-slate-400) {
+  color: var(--muted);
+}
+[data-theme="dark"]
+  :is(
+    .text-violet-500,
+    .text-violet-600,
+    .text-violet-700,
+    .text-violet-800,
+    .text-violet-950,
+    .text-indigo-700,
+    .text-indigo-800
+  ) {
+  color: var(--accent);
+}
+[data-theme="dark"] :is(.text-red-700, .text-red-800) {
+  color: var(--low);
+}
+[data-theme="dark"]
+  :is(.text-emerald-700, .text-emerald-800, .text-emerald-600) {
+  color: var(--high);
+}
+[data-theme="dark"]
+  :is(.text-amber-600, .text-amber-700, .text-amber-800, .text-orange-600) {
+  color: var(--mid);
+}
+[data-theme="dark"] :is(.text-cyan-600, .text-cyan-700) {
+  color: var(--juice);
+}
+[data-theme="dark"] :is(.text-fuchsia-500, .text-fuchsia-600) {
+  color: var(--bubble);
+}
+[data-theme="dark"]
+  :is(
+    .bg-white,
+    .bg-slate-50,
+    .bg-slate-100,
+    .bg-violet-50,
+    .bg-violet-100,
+    .bg-indigo-100
+  ) {
+  background: var(--surface-alt);
+}
+[data-theme="dark"] .bg-red-50 {
+  background: var(--low-bg);
+}
+[data-theme="dark"] :is(.bg-amber-50, .bg-amber-100) {
+  background: var(--mid-bg);
+}
+[data-theme="dark"] :is(.bg-emerald-50, .bg-emerald-100) {
+  background: var(--high-bg);
+}
+[data-theme="dark"]
+  :is(
+    .border-slate-100,
+    .border-slate-200,
+    .border-white,
+    .border-violet-200,
+    .border-amber-200,
+    .border-emerald-200
+  ) {
+  border-color: var(--line);
+}
+[data-theme="dark"] .divide-slate-100 > :not(:last-child) {
+  border-color: var(--line);
+}
+[data-theme="dark"] :is(.fill-slate-400, .fill-slate-500, .fill-slate-600) {
+  fill: var(--muted);
+}
+[data-theme="dark"] :is(.stroke-slate-100, .stroke-slate-300) {
+  stroke: var(--line);
+}
+[data-theme="dark"] .premium-login .login-brand {
+  background: #152037;
+}

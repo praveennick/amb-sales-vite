@@ -1,4 +1,4 @@
-import { localDate, documentDate } from "../../src/lib/format";
+import { localDate, documentDate } from "../../src/shared/format";
 const listeners = new Set();
 export const app = {};
 export const auth = {},
@@ -78,10 +78,9 @@ export async function getDocs(reference) {
   window.__testReads.push(reference);
   await wait();
   if (!store.has(reference)) {
-    const rows =
-      reference.includes("/history")
-        ? []
-        : reference === "users"
+    const rows = reference.includes("/history")
+      ? []
+      : reference === "users"
         ? [
             { id: "test-user", email: "admin@abc.com" },
             { id: "another-user", email: "manager@example.com" },
@@ -112,6 +111,15 @@ export async function getDocs(reference) {
 export async function setDoc(reference, data) {
   await wait();
   store.set(reference, data);
+  if (
+    reference.startsWith("inventory/") ||
+    reference.startsWith("dailySpends/")
+  ) {
+    const key = reference.slice(0, reference.lastIndexOf("/"));
+    const id = reference.split("/").at(-1);
+    const rows = store.get(key) || [];
+    store.set(key, [...rows.filter((row) => row.id !== id), { ...data, id }]);
+  }
   if (!reference.startsWith("users/"))
     window.__testWrites.push({ reference, data });
   roleListeners.forEach((notify) => notify());
@@ -169,7 +177,10 @@ export function writeBatch() {
       for (const write of writes) {
         if (write.remove) store.set(write.reference, null);
         else if (write.update)
-          store.set(write.reference, { ...(store.get(write.reference) || {}), ...write.data });
+          store.set(write.reference, {
+            ...(store.get(write.reference) || {}),
+            ...write.data,
+          });
         else store.set(write.reference, write.data);
         window.__testWrites.push(write);
       }
@@ -181,10 +192,11 @@ export function writeBatch() {
 const roleListeners = new Set();
 export function onSnapshot(reference, next) {
   const notify = () => {
-    const initial =
-      !["staff", "pending"].includes(localStorage.getItem("test-role"))
-        ? { active: true, email: "admin@abc.com" }
-        : null;
+    const initial = !["staff", "pending"].includes(
+      localStorage.getItem("test-role"),
+    )
+      ? { active: true, email: "admin@abc.com" }
+      : null;
     const own = store.has("admins/test-user")
       ? store.get("admins/test-user")
       : initial;

@@ -1,7 +1,19 @@
+import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 test("production login boots without database or export bundles", async ({
   page,
 }, info) => {
+  const manifest = JSON.parse(
+    await readFile("dist/.vite/manifest.json", "utf8"),
+  );
+  const deferredFiles = [
+    "src/services/firebaseDb.js",
+    "src/app/layout/AppLayout.jsx",
+    "src/features/sales/exportSales.js",
+  ].map((file) => {
+    expect(manifest[file]?.isDynamicEntry).toBe(true);
+    return manifest[file].file;
+  });
   const errors = [],
     scripts = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -29,6 +41,8 @@ test("production login boots without database or export bundles", async ({
   }
   expect(errors).toEqual([]);
   expect(
-    scripts.some((url) => /firebaseDb|exportSales|Dashboard/.test(url)),
+    scripts.some((url) =>
+      deferredFiles.some((file) => new URL(url).pathname === "/" + file),
+    ),
   ).toBe(false);
 });

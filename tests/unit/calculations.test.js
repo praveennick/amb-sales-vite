@@ -1,20 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateSale, emptySale, validateSale } from "../../src/lib/sales.js";
+import {
+  calculateSale,
+  emptySale,
+  validateSale,
+} from "../../src/features/sales/salesModel.js";
 import {
   dateRange,
   localDate,
   documentDate,
   submissionStatusDate,
-} from "../../src/lib/format.js";
-import { stockLeft, validateStock } from "../../src/lib/inventory.js";
-import { mapLimit } from "../../src/lib/async.js";
+} from "../../src/shared/format.js";
+import {
+  stockLeft,
+  validateStock,
+} from "../../src/features/inventory/inventoryModel.js";
+import { mapLimit } from "../../src/shared/async.js";
 import {
   currency,
   displayDate,
   displayTimestamp,
   weekday,
-} from "../../src/lib/format.js";
+} from "../../src/shared/format.js";
 
 test("whole amounts omit .00 while real fractional amounts remain visible", () => {
   assert.equal(currency(1250), "₹1,250");
@@ -98,9 +105,18 @@ test("date ranges cover leap days, month and year boundaries, and reject invalid
   );
 });
 test("submission status switches business day at midnight IST", () => {
-  assert.equal(submissionStatusDate(new Date("2026-10-11T18:29:00Z")), "2026-10-10");
-  assert.equal(submissionStatusDate(new Date("2026-10-11T18:30:00Z")), "2026-10-11");
-  assert.equal(submissionStatusDate(new Date("2026-10-12T17:00:00Z")), "2026-10-11");
+  assert.equal(
+    submissionStatusDate(new Date("2026-10-11T18:29:00Z")),
+    "2026-10-10",
+  );
+  assert.equal(
+    submissionStatusDate(new Date("2026-10-11T18:30:00Z")),
+    "2026-10-11",
+  );
+  assert.equal(
+    submissionStatusDate(new Date("2026-10-12T17:00:00Z")),
+    "2026-10-11",
+  );
 });
 test("stock arithmetic supports decimal units and validation", () => {
   assert.equal(
