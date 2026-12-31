@@ -96,7 +96,9 @@ export default function AppLayout() {
     const previous = document.body.style.overflow;
     const triggerElement = trigger.current;
     document.body.style.overflow = "hidden";
-    const focusable = () => [...menu.current.querySelectorAll("a, button")];
+    const focusable = () => [
+      ...menu.current.querySelectorAll("a[href], button:not([disabled])"),
+    ];
     focusable()[0]?.focus();
     const keydown = (event) => {
       if (event.key === "Escape") setOpen(false);
@@ -214,10 +216,12 @@ export default function AppLayout() {
       <div className="studio-main min-w-0" inert={open ? true : undefined}>
         <header className="premium-topbar sticky top-0 z-20 flex items-center gap-3 border-b px-4 backdrop-blur-xl sm:px-8">
           <button
-            ref={trigger}
             aria-label="Open navigation"
             aria-expanded={open}
-            onClick={() => setOpen(true)}
+            onClick={(event) => {
+              trigger.current = event.currentTarget;
+              setOpen(true);
+            }}
             className="studio-mobile-brand lg:hidden"
           >
             A.
@@ -280,7 +284,10 @@ export default function AppLayout() {
             type="button"
             aria-expanded={open}
             aria-label="More pages"
-            onClick={() => setOpen(true)}
+            onClick={(event) => {
+              trigger.current = event.currentTarget;
+              setOpen(true);
+            }}
           >
             <FiMenu aria-hidden="true" />
             <span>More</span>

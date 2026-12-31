@@ -7,6 +7,8 @@ import {
   FaPen,
   FaTrash,
   FaSyncAlt,
+  FaChevronDown,
+  FaSearch,
 } from "react-icons/fa";
 import {
   createInventoryItem,
@@ -33,6 +35,7 @@ export default function InventoryPage() {
   const [shop, setShop] = useState(shops[0].name),
     [items, setItems] = useState([]);
   const [addOpen, setAddOpen] = useState(false);
+  const [expanded, setExpanded] = useState(() => new Set());
   const [draft, setDraft] = useState(blank),
     [editing, setEditing] = useState(null);
   const [search, setSearch] = useState(""),
@@ -137,7 +140,7 @@ export default function InventoryPage() {
   }
   return (
     <div className="inventory-page space-y-6">
-      <div className="page-hero flex flex-wrap items-end justify-between gap-4">
+      <div className="page-hero inventory-heading flex flex-wrap items-end justify-between gap-4">
         <div className="hero-orb" />
         <div>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight">
@@ -167,6 +170,7 @@ export default function InventoryPage() {
           onChange={(event) => {
             setShop(event.target.value);
             setAddOpen(false);
+            setExpanded(new Set());
             setEditing(null);
             setDeleting(null);
             setDraft(blank);
@@ -273,14 +277,17 @@ export default function InventoryPage() {
         </p>
 
         <div className="stock-toolbar flex gap-3">
-          <input
-            type="search"
-            className="field flex-1"
-            aria-label="Search inventory"
-            placeholder="Search items…"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
+          <div className="stock-search">
+            <FaSearch aria-hidden="true" />
+            <input
+              type="search"
+              className="field"
+              aria-label="Search inventory"
+              placeholder="Search items…"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </div>
           <button
             className="btn-secondary"
             disabled={busy || loading}
@@ -310,9 +317,12 @@ export default function InventoryPage() {
               : "No items yet. Add your first stock item to get started."}
           </div>
         ) : (
-          <div className="grid items-start gap-4 2xl:grid-cols-2">
+          <div className="stock-card-grid">
             {filtered.map(({ item, remaining, status }) => (
-              <article key={item.id} className="panel stock-card">
+              <article
+                key={item.id}
+                className={"panel stock-card stock-level-" + status.id}
+              >
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <h3 className="break-words font-semibold capitalize">
@@ -327,9 +337,7 @@ export default function InventoryPage() {
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="text-xs text-slate-500">Remaining</p>
-                    <p
-                      className={`mt-1 text-2xl font-semibold ${status.id === "low" ? "text-red-700" : "text-violet-700"}`}
-                    >
+                    <p className="stock-remaining mt-1 text-2xl font-semibold">
                       {remaining}
                     </p>
                   </div>
@@ -358,20 +366,24 @@ export default function InventoryPage() {
                   </form>
                 ) : (
                   <>
-                    <details className="stock-details">
-                      <summary>Stock movements</summary>
-                      <dl className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3">
-                        {STOCK_FIELDS.map(([key, label]) => (
-                          <div key={key}>
-                            <dt className="text-xs text-slate-500">{label}</dt>
-                            <dd className="mt-1 text-sm font-medium">
-                              {item[key] || "0"}
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </details>
                     <div className="stock-actions">
+                      <button
+                        type="button"
+                        className="btn-secondary stock-movements-toggle"
+                        aria-label="Stock movements"
+                        aria-expanded={expanded.has(item.id)}
+                        onClick={() =>
+                          setExpanded((previous) => {
+                            const next = new Set(previous);
+                            if (next.has(item.id)) next.delete(item.id);
+                            else next.add(item.id);
+                            return next;
+                          })
+                        }
+                      >
+                        <FaChevronDown aria-hidden="true" />{" "}
+                        {expanded.has(item.id) ? "Hide" : "Details"}
+                      </button>
                       <button
                         className="btn-secondary flex-1"
                         disabled={busy}
@@ -390,6 +402,16 @@ export default function InventoryPage() {
                         <FaTrash aria-hidden="true" /> Delete
                       </button>
                     </div>
+                    {expanded.has(item.id) && (
+                      <dl className="stock-movement-values">
+                        {STOCK_FIELDS.map(([key, label]) => (
+                          <div key={key}>
+                            <dt>{label}</dt>
+                            <dd>{item[key] || "0"}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
                   </>
                 )}
                 {deleting === item.id && (
@@ -419,6 +441,14 @@ export default function InventoryPage() {
               </article>
             ))}
           </div>
+        )}
+        {!loading && (
+          <footer className="stock-list-footer">
+            <span>
+              {filtered.length} of {items.length} items
+            </span>
+            <span>{shop}</span>
+          </footer>
         )}
       </section>
     </div>

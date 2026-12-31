@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { currency, displayDate, weekday } from "../../shared/format";
 import SalesChart from "../../shared/ui/TimeSeriesChart";
+import { comparisonScale } from "./analytics";
 
 const colors = ["var(--juice)", "var(--bubble)", "var(--coffee)"];
 const totalsFor = (entry) =>
@@ -17,7 +18,14 @@ export default function StoreTrend({
   metricControls,
 }) {
   const gradientId = useId();
-  const [view, setView] = useState("trend");
+  // A single reported day cannot form a line. Show all stores as bars first.
+  const [view, setView] = useState(() =>
+    dates.filter((_, index) =>
+      series.some((entry) => entry.data[index] !== null),
+    ).length > 1
+      ? "trend"
+      : "stores",
+  );
   const [selectedDate, setSelectedDate] = useState(null);
   const container = useRef(null);
   const [width, setWidth] = useState(320);
@@ -52,9 +60,8 @@ export default function StoreTrend({
       dates.length - 1,
     ]),
   ].filter((i) => i >= 0);
-  const largest = Math.max(
-    1,
-    ...series.map((entry) => Math.abs(totalsFor(entry))),
+  const comparison = comparisonScale(
+    series.map((entry) => (countFor(entry) ? totalsFor(entry) : null)),
   );
   return (
     <div className="store-trend" ref={container}>
@@ -115,6 +122,12 @@ export default function StoreTrend({
         <>
           {view === "stores" ? (
             <div className="store-comparison">
+              {comparison.hasNegative && (
+                <div className="comparison-axis">
+                  <span>Negative</span>
+                  <span>{comparison.hasPositive ? "Positive" : "Zero"}</span>
+                </div>
+              )}
               {series.map((entry, index) => (
                 <div
                   key={entry.name}
@@ -126,13 +139,21 @@ export default function StoreTrend({
                       {countFor(entry) ? currency(totalsFor(entry)) : "—"}
                     </strong>
                   </div>
-                  <div className="comparison-track">
-                    <span
-                      style={{
-                        width:
-                          (Math.abs(totalsFor(entry)) / largest) * 100 + "%",
-                      }}
-                    />
+                  <div className="comparison-track" aria-hidden="true">
+                    {comparison.hasNegative && (
+                      <i
+                        className="comparison-zero"
+                        style={{ left: comparison.zero + "%" }}
+                      />
+                    )}
+                    {countFor(entry) > 0 && (
+                      <span
+                        style={{
+                          left: comparison.bars[index].left + "%",
+                          width: comparison.bars[index].width + "%",
+                        }}
+                      />
+                    )}
                   </div>
                 </div>
               ))}
@@ -233,8 +254,11 @@ export default function StoreTrend({
                           key={i}
                           cx={x(i)}
                           cy={y(value)}
-                          r={dates.length > 31 ? 1.7 : 3.5}
-                          fill="var(--surface)"
+                          r={
+                            (dates.length > 31 ? 1.7 : 3.5) +
+                            (series.length - index - 1) * 1.5
+                          }
+                          fill="none"
                           stroke={colors[index]}
                           strokeWidth="1.8"
                         />
@@ -310,7 +334,8 @@ export default function StoreTrend({
             </div>
           )}
           <p className="chart-note">
-            Missing submissions are not plotted. Tap the trend for daily values.
+            Missing submissions are not plotted.
+            {view === "trend" ? " Tap the trend for daily values." : ""}
           </p>
           <details className="exact-values">
             <summary>View exact values</summary>

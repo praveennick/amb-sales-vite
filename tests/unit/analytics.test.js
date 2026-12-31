@@ -2,6 +2,7 @@ import { test } from "node:test";
 import { deepEqual, equal } from "node:assert/strict";
 import {
   buildStoreSeries,
+  comparisonScale,
   reportedValue,
 } from "../../src/features/sales/analytics.js";
 import { shops } from "../../src/shared/shops.js";
@@ -27,4 +28,16 @@ test("all three stores have separate series; zero is distinct from missing", () 
   );
   equal(reportedValue(""), null);
   equal(reportedValue("not valid"), null);
+});
+
+test("store comparison positions positive and negative values around a shared zero", () => {
+  const scale = comparisonScale([-100, 100, null]);
+  equal(scale.zero, 50);
+  equal(scale.hasNegative, true);
+  deepEqual(scale.bars, [
+    { left: 0, width: 50 },
+    { left: 50, width: 50 },
+    { left: 50, width: 0 },
+  ]);
+  equal(comparisonScale([0, null, null]).zero, 0);
 });

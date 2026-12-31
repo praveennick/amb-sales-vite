@@ -275,11 +275,15 @@ export default function Dashboard() {
         <>
           <div className="dashboard-kpis studio-kpis">
             {[
-              ["Total sales", currency(total), data.length + " sales records"],
+              [
+                "Total sales",
+                data.length ? currency(total) : "—",
+                data.length + " sales records",
+              ],
               [
                 "Yesterday",
-                currency(yesterdayTotal),
-                previousTotal
+                yesterdayData.length ? currency(yesterdayTotal) : "—",
+                yesterdayData.length && previousTotal
                   ? (
                       ((yesterdayTotal - previousTotal) / previousTotal) *
                       100
@@ -288,7 +292,7 @@ export default function Dashboard() {
               ],
               [
                 "Daily average",
-                currency(total / dates.length),
+                data.length ? currency(total / dates.length) : "—",
                 "Across " + dates.length + " calendar days",
               ],
               [
@@ -325,7 +329,6 @@ export default function Dashboard() {
                 </p>
               )}
               <StoreTrend
-                key={metric}
                 dates={dates}
                 series={chartSeries}
                 label={metricTitle}

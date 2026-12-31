@@ -1,3 +1,4 @@
+import { FiEye, FiEyeOff, FiLock } from "react-icons/fi";
 import { shops } from "../../shared/shops";
 import ThemeToggle from "../../shared/theme/ThemeToggle";
 import { useState } from "react";
@@ -15,6 +16,7 @@ export default function Login() {
   const location = useLocation();
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   async function signIn(google = false) {
@@ -74,10 +76,10 @@ export default function Login() {
           </p>
         </div>
         <div className="studio-login-stores">
-          {shops.map((shop) => (
-            <div key={shop.name}>
+          {shops.map((shop, index) => (
+            <div className={"store-" + index} key={shop.name}>
+              <span className="studio-store-mark">{shop.initials}</span>
               <strong>{shop.name}</strong>
-              <span>Store workspace</span>
             </div>
           ))}
         </div>
@@ -115,16 +117,29 @@ export default function Login() {
               <label className="field-label" htmlFor="password">
                 Password
               </label>
-              <input
-                className="field"
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                placeholder="Enter password"
-                required
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
+              <div className="login-password">
+                <input
+                  className="field"
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  placeholder="Enter password"
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword((value) => !value)}
+                >
+                  {showPassword ? (
+                    <FiEyeOff aria-hidden="true" />
+                  ) : (
+                    <FiEye aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
             {error && (
               <p
@@ -152,7 +167,7 @@ export default function Login() {
             </button>
           </form>
           <p className="mt-8 text-center text-xs text-slate-400">
-            Access is available to your authorized team members.
+            <FiLock aria-hidden="true" /> Authorized team members only.
           </p>
         </div>
       </section>

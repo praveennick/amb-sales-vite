@@ -1,7 +1,10 @@
 import { test, expect } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("test-role", "admin"));
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("test-role"))
+      localStorage.setItem("test-role", "admin");
+  });
 });
 
 test("dates use DD/MM/YY and remain inside their cards at narrow widths", async ({
@@ -144,12 +147,55 @@ test("all shops are visible, theme persists and inventory actions fit mobile", a
         return { top, left, right, width };
       }),
     );
-  expect(actions[0].top).toBe(actions[1].top);
-  expect(actions[0].width).toBe(actions[1].width);
-  expect(actions[1].right).toBeLessThanOrEqual(320);
+  expect(actions).toHaveLength(3);
+  for (const action of actions) {
+    expect(action.top).toBe(actions[0].top);
+    expect(action.width).toBeCloseTo(actions[0].width, 1);
+    expect(action.right).toBeLessThanOrEqual(320);
+  }
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
-  await card.getByText("Stock movements").click();
+  await card.getByRole("button", { name: "Stock movements" }).click();
   await expect(card.getByText("Opening stock", { exact: true })).toBeVisible();
+});
+
+test("inventory metrics and actions stay aligned at common phone widths", async ({
+  page,
+}) => {
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/inventory");
+    await expect(page.locator(".stock-card").first()).toBeVisible();
+    const positions = await page
+      .locator(".studio-stock-kpis > section")
+      .evaluateAll((elements) =>
+        elements.map((element) => element.getBoundingClientRect().top),
+      );
+    expect(positions).toHaveLength(3);
+    expect(new Set(positions).size).toBe(1);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+});
+
+test("login stays usable at narrow widths in both themes", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("test-role", "guest"));
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/login");
+  const password = page.getByLabel("Password", { exact: true });
+  await expect(password).toBeVisible();
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(password).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(
+    page.getByRole("button", { name: "Sign in", exact: true }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
 });
