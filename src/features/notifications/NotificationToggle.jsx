@@ -1,48 +1,28 @@
-import { useState } from "react";
 import { FaBell, FaBellSlash } from "react-icons/fa";
-import { useAuth } from "../auth/auth";
-import ToastHandler from "../../shared/toast";
-import {
-  disableNotifications,
-  enableNotifications,
-  notificationPermission,
-  notificationsAvailable,
-  notificationsEnabled,
-} from "./notifications";
 
-export default function NotificationToggle() {
-  const { user } = useAuth();
-  const [enabled, setEnabled] = useState(() => notificationsEnabled(user));
-  const [busy, setBusy] = useState(false);
-  const available = notificationsAvailable();
-
-  async function toggle() {
-    if (busy) return;
-    setBusy(true);
-    try {
-      if (enabled) {
-        await disableNotifications(user);
-        setEnabled(false);
-        ToastHandler.success("Sales reminders turned off.");
-      } else {
-        await enableNotifications(user);
-        setEnabled(true);
-        ToastHandler.success("Sales reminders turned on.");
-      }
-    } catch (error) {
-      ToastHandler.error(error.message || "Could not update notifications.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const blocked = notificationPermission() === "denied";
+export default function NotificationToggle({
+  state,
+  compact = false,
+  icon: CompactIcon = FaBell,
+}) {
+  const { enabled, busy, available, blocked, toggle } = state;
   return (
     <button
       type="button"
       onClick={toggle}
       disabled={busy || !available || blocked}
-      className="premium-navlink w-full text-left disabled:cursor-not-allowed disabled:opacity-50"
+      aria-label={
+        compact
+          ? enabled
+            ? "Turn off reminders"
+            : "Turn on reminders"
+          : undefined
+      }
+      className={
+        compact
+          ? "theme-toggle studio-top-reminders"
+          : "premium-navlink w-full text-left disabled:cursor-not-allowed disabled:opacity-50"
+      }
       title={
         !available
           ? "Add VITE_FIREBASE_VAPID_KEY to enable notifications"
@@ -51,16 +31,19 @@ export default function NotificationToggle() {
             : undefined
       }
     >
-      {enabled ? (
+      {compact ? (
+        <CompactIcon aria-hidden="true" />
+      ) : enabled ? (
         <FaBellSlash aria-hidden="true" />
       ) : (
         <FaBell aria-hidden="true" />
       )}
-      {busy
-        ? "Updating reminders…"
-        : enabled
-          ? "Turn off reminders"
-          : "Turn on reminders"}
+      {!compact &&
+        (busy
+          ? "Updating reminders…"
+          : enabled
+            ? "Turn off reminders"
+            : "Turn on reminders")}
     </button>
   );
 }

@@ -22,7 +22,7 @@ On Windows with PowerShell script restrictions, use `npm.cmd` instead of `npm`.
 - `src/styles/` contains Tailwind base styles, theme tokens, component styles, and responsive rules.
 - `tests/`: calculation tests, isolated browser fixtures, and production smoke tests.
 
-JSX uses `.jsx` files, so Vite no longer needs a custom JSX loader for `.js` files. Pages load on demand through React lazy/Suspense; database and Excel code are excluded from the initial login bundle. The chart UI uses SVG with Tailwind classes and accessible exact-value tables. The colorful theme combines dark indigo navigation, violet/cyan gradients, tinted summary cards, and section/action icons.
+JSX uses `.jsx` files, so Vite no longer needs a custom JSX loader for `.js` files. Pages load on demand through React lazy/Suspense; database and Excel code are excluded from the initial login bundle. The chart UI uses SVG with Tailwind classes and accessible exact-value tables. The Studio design uses a grouped navigation rail on desktop, bottom navigation on mobile, themed store accents, and a dashboard with the report chart beside the sales breakdown.
 
 Visible dates use `DD/MM/YY`; the shared date field preserves native calendar selection while preventing Safari's native date text from stretching the layout. Chart labels include short weekdays (Mon, Tue, etc.). Whole currency amounts omit `.00`; real fractional amounts remain visible. Exports follow the same date and currency presentation.
 
@@ -67,6 +67,6 @@ Firebase Cloud Messaging has no charge. Netlify Scheduled Functions are availabl
 
 Browser tests use installed Google Chrome in headless mode plus Playwright WebKit for the mobile date and chart checks. Install WebKit once with `npx playwright install webkit`. `test:e2e` uses a separate Vite configuration with an in-memory Firebase fixture; these aliases are not used by normal development or production. `test:rules` uses the Firebase Firestore emulator and requires Java 21 or newer. The tests exercise mobile and desktop navigation, route protection, approval checks, sales reconciliation and validation, inventory cancellation, expense CRUD, error recovery, and actual Excel downloads. Production smoke tests load the real built login screen at 320, 390, 768, and 1440 pixels with external requests blocked. Live sign-in and production database writes are not tested.
 
-Vite's production manifest at `dist/.vite/manifest.json` records the chunk graph. The login entry is about 471 kB of JavaScript (132 kB gzip). Firestore, the signed-in shell, and Excel export load separately.
+Vite's production manifest at `dist/.vite/manifest.json` records the chunk graph. The login entry is about 469 kB of JavaScript (132 kB gzip). Firestore, the signed-in shell, and Excel export load separately.
 
 Implementation references: [React lazy](https://react.dev/reference/react/lazy), [Vite dynamic import handling](https://vite.dev/guide/features), and [write-excel-file](https://github.com/catamphetamine/write-excel-file).

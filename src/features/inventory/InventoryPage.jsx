@@ -32,6 +32,7 @@ export default function InventoryPage() {
   const { user } = useAuth();
   const [shop, setShop] = useState(shops[0].name),
     [items, setItems] = useState([]);
+  const [addOpen, setAddOpen] = useState(false);
   const [draft, setDraft] = useState(blank),
     [editing, setEditing] = useState(null);
   const [search, setSearch] = useState(""),
@@ -106,6 +107,7 @@ export default function InventoryPage() {
         });
         setItems((previous) => [...previous, created]);
         setDraft(blank);
+        setAddOpen(false);
       }
     } catch {
       setError(
@@ -145,27 +147,38 @@ export default function InventoryPage() {
             Track what comes in, what sells, and what’s left.
           </p>
         </div>
-        <label className="w-full sm:w-72">
-          <span className="field-label text-indigo-200">Store</span>
-          <select
-            className="field"
-            value={shop}
-            disabled={busy}
-            onChange={(event) => {
-              setShop(event.target.value);
-              setEditing(null);
-              setDeleting(null);
-              setDraft(blank);
-              setSearch("");
-              setFilter("all");
-            }}
-          >
-            {shops.map((entry) => (
-              <option key={entry.name}>{entry.name}</option>
-            ))}
-          </select>
-        </label>
+        <button
+          className="btn-primary"
+          type="button"
+          aria-controls="stock-editor"
+          aria-expanded={addOpen}
+          disabled={busy || loading}
+          onClick={() => setAddOpen(!addOpen)}
+        >
+          <FaPlus aria-hidden="true" /> {addOpen ? "Close form" : "Add item"}
+        </button>
       </div>
+      <label className="studio-stock-store">
+        <span className="field-label text-indigo-200">Store</span>
+        <select
+          className="field"
+          value={shop}
+          disabled={busy}
+          onChange={(event) => {
+            setShop(event.target.value);
+            setAddOpen(false);
+            setEditing(null);
+            setDeleting(null);
+            setDraft(blank);
+            setSearch("");
+            setFilter("all");
+          }}
+        >
+          {shops.map((entry) => (
+            <option key={entry.name}>{entry.name}</option>
+          ))}
+        </select>
+      </label>
       {error && (
         <div role="alert" className="panel text-sm text-red-700">
           {error}
@@ -178,7 +191,7 @@ export default function InventoryPage() {
           </button>
         </div>
       )}
-      <div className="stock-kpis grid gap-4 sm:grid-cols-3">
+      <div className="stock-kpis studio-kpis studio-stock-kpis">
         {[
           ["Total items", items.length],
           [
@@ -210,203 +223,204 @@ export default function InventoryPage() {
           );
         })}
       </div>
-      <div className="grid items-start gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
-        <details className="panel">
-          <summary className="flex items-center gap-2 font-semibold">
-            <FaPlus className="text-violet-500" aria-hidden="true" />
-            Add new item
-          </summary>
-          <form className="mt-5" onSubmit={save}>
-            <fieldset disabled={busy || loading} className="space-y-4">
-              <label className="block">
-                <span className="field-label">Item name</span>
-                <input
-                  className="field"
-                  placeholder="e.g. Sugar"
-                  required
-                  value={draft.name}
-                  onChange={(event) =>
-                    setDraft({ ...draft, name: event.target.value })
-                  }
-                />
-              </label>
-              <label className="block">
-                <span className="field-label">Unit</span>
-                <select
-                  className="field"
-                  value={draft.unit}
-                  onChange={(event) =>
-                    setDraft({ ...draft, unit: event.target.value })
-                  }
-                >
-                  {units.map((unit) => (
-                    <option key={unit}>{unit}</option>
-                  ))}
-                </select>
-              </label>
-              <StockQuantityFields value={draft} setValue={setDraft} />
-              <p className="text-xs text-slate-500">
-                Left = opening + purchased − wasted − sold
-              </p>
-              <button className="btn-primary w-full">
-                {busy ? "Saving…" : "Add item"}
-              </button>
-            </fieldset>
-          </form>
-        </details>
-        <section className="min-w-0 space-y-4">
-          <div className="stock-toolbar flex gap-3">
-            <input
-              type="search"
-              className="field flex-1"
-              aria-label="Search inventory"
-              placeholder="Search items…"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-            <button
-              className="btn-secondary"
-              disabled={busy || loading}
-              onClick={() => setRevision((value) => value + 1)}
-            >
-              <FaSyncAlt aria-hidden="true" /> Refresh
-            </button>
-          </div>
-          <div className="stock-filters flex flex-wrap gap-2">
-            {STOCK_FILTERS.map(([id, label]) => (
-              <button
-                key={id}
-                aria-pressed={filter === id}
-                onClick={() => setFilter(id)}
-                className={`min-h-11 rounded-xl border px-4 text-sm font-medium ${filter === id ? "border-violet-700 bg-violet-700 text-white" : "border-slate-200 bg-white text-slate-600"}`}
+      {addOpen && (
+        <form
+          id="stock-editor"
+          className="panel studio-action-form"
+          onSubmit={save}
+        >
+          <fieldset disabled={busy || loading} className="studio-action-fields">
+            <label className="block">
+              <span className="field-label">Item name</span>
+              <input
+                className="field"
+                placeholder="e.g. Sugar"
+                required
+                value={draft.name}
+                onChange={(event) =>
+                  setDraft({ ...draft, name: event.target.value })
+                }
+              />
+            </label>
+            <label className="block">
+              <span className="field-label">Unit</span>
+              <select
+                className="field"
+                value={draft.unit}
+                onChange={(event) =>
+                  setDraft({ ...draft, unit: event.target.value })
+                }
               >
-                {label}
-              </button>
-            ))}
+                {units.map((unit) => (
+                  <option key={unit}>{unit}</option>
+                ))}
+              </select>
+            </label>
+            <StockQuantityFields value={draft} setValue={setDraft} />
+            <p className="text-xs text-slate-500">
+              Left = opening + purchased − wasted − sold
+            </p>
+            <button className="btn-primary w-full">
+              {busy ? "Saving…" : "Save item"}
+            </button>
+          </fieldset>
+        </form>
+      )}
+      <section className="panel min-w-0 space-y-4 studio-stock-list">
+        <h3>Inventory items</h3>
+        <p className="studio-section-subtitle">
+          Search, filter and maintain stock information.
+        </p>
+
+        <div className="stock-toolbar flex gap-3">
+          <input
+            type="search"
+            className="field flex-1"
+            aria-label="Search inventory"
+            placeholder="Search items…"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+          <button
+            className="btn-secondary"
+            disabled={busy || loading}
+            onClick={() => setRevision((value) => value + 1)}
+          >
+            <FaSyncAlt aria-hidden="true" /> Refresh
+          </button>
+        </div>
+        <div className="stock-filters flex flex-wrap gap-2">
+          {STOCK_FILTERS.map(([id, label]) => (
+            <button
+              key={id}
+              aria-pressed={filter === id}
+              onClick={() => setFilter(id)}
+              className={`min-h-11 rounded-xl border px-4 text-sm font-medium ${filter === id ? "border-violet-700 bg-violet-700 text-white" : "border-slate-200 bg-white text-slate-600"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {loading ? (
+          <LoadingSpinner />
+        ) : !filtered.length ? (
+          <div className="panel py-12 text-center text-sm text-slate-500">
+            {items.length
+              ? "No items match your search or filter."
+              : "No items yet. Add your first stock item to get started."}
           </div>
-          {loading ? (
-            <LoadingSpinner />
-          ) : !filtered.length ? (
-            <div className="panel py-12 text-center text-sm text-slate-500">
-              {items.length
-                ? "No items match your search or filter."
-                : "No items yet. Add your first stock item to get started."}
-            </div>
-          ) : (
-            <div className="grid items-start gap-4 2xl:grid-cols-2">
-              {filtered.map(({ item, remaining, status }) => (
-                <article key={item.id} className="panel stock-card">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <h3 className="break-words font-semibold capitalize">
-                        {item.name}
-                      </h3>
-                      <p className="stock-meta">
-                        <span className={"stock-status " + status.id}>
-                          {status.label}
-                        </span>
-                        {item.unit}
-                      </p>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <p className="text-xs text-slate-500">Remaining</p>
-                      <p
-                        className={`mt-1 text-2xl font-semibold ${status.id === "low" ? "text-red-700" : "text-violet-700"}`}
+        ) : (
+          <div className="grid items-start gap-4 2xl:grid-cols-2">
+            {filtered.map(({ item, remaining, status }) => (
+              <article key={item.id} className="panel stock-card">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <h3 className="break-words font-semibold capitalize">
+                      {item.name}
+                    </h3>
+                    <p className="stock-meta">
+                      <span className={"stock-status " + status.id}>
+                        {status.label}
+                      </span>
+                      {item.unit}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-xs text-slate-500">Remaining</p>
+                    <p
+                      className={`mt-1 text-2xl font-semibold ${status.id === "low" ? "text-red-700" : "text-violet-700"}`}
+                    >
+                      {remaining}
+                    </p>
+                  </div>
+                </div>
+                {editing?.id === item.id ? (
+                  <form
+                    className="mt-5"
+                    onSubmit={(event) => save(event, true)}
+                  >
+                    <fieldset disabled={busy} className="space-y-4">
+                      <StockQuantityFields
+                        value={editing}
+                        setValue={setEditing}
+                      />
+                      <div className="flex gap-2">
+                        <button className="btn-primary flex-1">Save</button>
+                        <button
+                          type="button"
+                          className="btn-secondary flex-1"
+                          onClick={() => setEditing(null)}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </fieldset>
+                  </form>
+                ) : (
+                  <>
+                    <details className="stock-details">
+                      <summary>Stock movements</summary>
+                      <dl className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3">
+                        {STOCK_FIELDS.map(([key, label]) => (
+                          <div key={key}>
+                            <dt className="text-xs text-slate-500">{label}</dt>
+                            <dd className="mt-1 text-sm font-medium">
+                              {item[key] || "0"}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </details>
+                    <div className="stock-actions">
+                      <button
+                        className="btn-secondary flex-1"
+                        disabled={busy}
+                        onClick={() => {
+                          setEditing({ ...item });
+                          setDeleting(null);
+                        }}
                       >
-                        {remaining}
-                      </p>
+                        <FaPen aria-hidden="true" /> Edit
+                      </button>
+                      <button
+                        className="btn-danger"
+                        disabled={busy}
+                        onClick={() => setDeleting(item.id)}
+                      >
+                        <FaTrash aria-hidden="true" /> Delete
+                      </button>
+                    </div>
+                  </>
+                )}
+                {deleting === item.id && (
+                  <div
+                    role="alert"
+                    className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800"
+                  >
+                    <p>Delete “{item.name}”? This cannot be undone.</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button
+                        className="btn-primary from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700"
+                        disabled={busy}
+                        onClick={() => remove(item)}
+                      >
+                        Delete item
+                      </button>
+                      <button
+                        className="btn-secondary"
+                        disabled={busy}
+                        onClick={() => setDeleting(null)}
+                      >
+                        Keep item
+                      </button>
                     </div>
                   </div>
-                  {editing?.id === item.id ? (
-                    <form
-                      className="mt-5"
-                      onSubmit={(event) => save(event, true)}
-                    >
-                      <fieldset disabled={busy} className="space-y-4">
-                        <StockQuantityFields
-                          value={editing}
-                          setValue={setEditing}
-                        />
-                        <div className="flex gap-2">
-                          <button className="btn-primary flex-1">Save</button>
-                          <button
-                            type="button"
-                            className="btn-secondary flex-1"
-                            onClick={() => setEditing(null)}
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      </fieldset>
-                    </form>
-                  ) : (
-                    <>
-                      <details className="stock-details">
-                        <summary>Stock movements</summary>
-                        <dl className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3">
-                          {STOCK_FIELDS.map(([key, label]) => (
-                            <div key={key}>
-                              <dt className="text-xs text-slate-500">
-                                {label}
-                              </dt>
-                              <dd className="mt-1 text-sm font-medium">
-                                {item[key] || "0"}
-                              </dd>
-                            </div>
-                          ))}
-                        </dl>
-                      </details>
-                      <div className="stock-actions">
-                        <button
-                          className="btn-secondary flex-1"
-                          disabled={busy}
-                          onClick={() => {
-                            setEditing({ ...item });
-                            setDeleting(null);
-                          }}
-                        >
-                          <FaPen aria-hidden="true" /> Edit
-                        </button>
-                        <button
-                          className="btn-danger"
-                          disabled={busy}
-                          onClick={() => setDeleting(item.id)}
-                        >
-                          <FaTrash aria-hidden="true" /> Delete
-                        </button>
-                      </div>
-                    </>
-                  )}
-                  {deleting === item.id && (
-                    <div
-                      role="alert"
-                      className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800"
-                    >
-                      <p>Delete “{item.name}”? This cannot be undone.</p>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <button
-                          className="btn-primary from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700"
-                          disabled={busy}
-                          onClick={() => remove(item)}
-                        >
-                          Delete item
-                        </button>
-                        <button
-                          className="btn-secondary"
-                          disabled={busy}
-                          onClick={() => setDeleting(null)}
-                        >
-                          Keep item
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

@@ -12,13 +12,13 @@ import {
   FaCreditCard,
   FaHandHoldingUsd,
   FaBalanceScale,
-  FaExclamationCircle,
 } from "react-icons/fa";
 import { useEffect, useMemo, useState } from "react";
 import { shops } from "../../shared/shops";
 import {
   currency,
   dateRange,
+  displayDate,
   localDate,
   presetRange,
   submissionStatusDate,
@@ -39,6 +39,7 @@ const metrics = [
 ];
 export default function Dashboard() {
   const [metric, setMetric] = useState("totalSale");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [clock, setClock] = useState(() => new Date());
   const statusDate = submissionStatusDate(clock);
   const [range, setRange] = useState(() => presetRange("week"));
@@ -137,7 +138,7 @@ export default function Dashboard() {
     }
   }
   return (
-    <div className="space-y-6">
+    <div className="studio-dashboard">
       <div className="page-hero flex flex-wrap items-end justify-between gap-4">
         <div className="hero-orb" />
         <div>
@@ -145,11 +146,11 @@ export default function Dashboard() {
             Sales overview
           </h2>
           <p className="mt-2 text-sm text-indigo-200">
-            Track performance across all three stores.
+            Monitor revenue, store performance and counter reconciliation.
           </p>
         </div>
         <button
-          className="btn-secondary"
+          className="btn-primary studio-export"
           disabled={
             loading || !valid || !data.length || Boolean(error) || exporting
           }
@@ -159,8 +160,8 @@ export default function Dashboard() {
           {exporting ? "Preparing…" : "Export Excel"}
         </button>
       </div>
-      <section className="panel flex flex-wrap items-end gap-4">
-        <div className="w-full sm:w-48">
+      <section className="panel studio-datebar" aria-label="Report filters">
+        <div className="studio-period">
           <label htmlFor="report-period" className="field-label">
             Report period
           </label>
@@ -187,57 +188,71 @@ export default function Dashboard() {
             <option value="custom">Custom dates</option>
           </select>
         </div>
-        {["start", "end"].map((key) => (
-          <div className="w-[calc(50%-0.5rem)] min-w-0 sm:w-44" key={key}>
-            <label htmlFor={key} className="field-label">
-              {key === "start" ? "From" : "To"}
-            </label>
-            <DateField
-              id={key}
-              className="min-w-0"
-              value={range[key]}
-              onChange={(event) => {
-                setPreset("custom");
-                setLoading(true);
-                setRange((previous) => ({
-                  ...previous,
-                  [key]: event.target.value,
-                }));
-              }}
-            />
-          </div>
-        ))}
         <button
-          className="btn-secondary"
-          disabled={loading || !valid}
-          onClick={() => setRevision((value) => value + 1)}
+          type="button"
+          className="btn-secondary studio-dates-toggle"
+          aria-expanded={filtersOpen}
+          aria-controls="report-dates"
+          onClick={() => setFiltersOpen(!filtersOpen)}
         >
-          <FaSyncAlt aria-hidden="true" /> Refresh
+          <FaCalendarDay aria-hidden="true" />{" "}
+          {filtersOpen ? "Hide dates" : "Dates"}
         </button>
+        <div
+          id="report-dates"
+          className={filtersOpen ? "studio-dates is-open" : "studio-dates"}
+        >
+          {["start", "end"].map((key) => (
+            <div className="studio-date" key={key}>
+              <label htmlFor={key} className="field-label">
+                {key === "start" ? "From" : "To"}
+              </label>
+              <DateField
+                id={key}
+                className="min-w-0"
+                value={range[key]}
+                onChange={(event) => {
+                  setPreset("custom");
+                  setLoading(true);
+                  setRange((previous) => ({
+                    ...previous,
+                    [key]: event.target.value,
+                  }));
+                }}
+              />
+            </div>
+          ))}
+          <button
+            className="btn-secondary"
+            disabled={loading || !valid}
+            onClick={() => setRevision((value) => value + 1)}
+          >
+            <FaSyncAlt aria-hidden="true" /> Refresh
+          </button>
+        </div>
+        <p className="studio-date-caption">
+          {displayDate(range.start)} – {displayDate(range.end)}
+        </p>
       </section>
       {!loading && !error && (
         <section
-          className={`panel flex items-start gap-3 ${missingForStatus.length ? "border-amber-200 bg-amber-50" : "border-emerald-200 bg-emerald-50"}`}
+          className={
+            missingForStatus.length
+              ? "panel studio-status pending"
+              : "panel studio-status"
+          }
         >
-          <FaExclamationCircle
-            className={
-              missingForStatus.length
-                ? "mt-0.5 shrink-0 text-amber-600"
-                : "mt-0.5 shrink-0 text-emerald-600"
-            }
-            aria-hidden="true"
-          />
-          <div>
-            <h3 className="font-semibold">Yesterday’s submission status</h3>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Business day closes at 12:00 AM IST.
-            </p>
-            <p className="mt-1 text-sm text-slate-600">
-              {missingForStatus.length
-                ? `Waiting for ${missingForStatus.map((shop) => shop.name).join(", ")}.`
-                : "All stores have submitted sales for yesterday."}
-            </p>
-          </div>
+          <span className="studio-status-dot" aria-hidden="true" />
+          <h3>Yesterday’s submissions</h3>
+          <p>
+            {missingForStatus.length
+              ? `Waiting for ${missingForStatus.map((shop) => shop.name).join(", ")}.`
+              : "All stores have submitted sales for yesterday."}{" "}
+            Business day closes at 12:00 AM IST.
+          </p>
+          {missingForStatus.length > 0 && (
+            <strong>{missingForStatus.length} pending</strong>
+          )}
         </section>
       )}
       {!valid ? (
@@ -258,13 +273,9 @@ export default function Dashboard() {
         <LoadingSpinner />
       ) : (
         <>
-          <div className="dashboard-kpis grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="dashboard-kpis studio-kpis">
             {[
-              [
-                "Selected period",
-                currency(total),
-                data.length + " sales records",
-              ],
+              ["Total sales", currency(total), data.length + " sales records"],
               [
                 "Yesterday",
                 currency(yesterdayTotal),
@@ -283,7 +294,7 @@ export default function Dashboard() {
               [
                 "Stores reporting",
                 new Set(data.map((record) => record.shopName)).size +
-                  " / " +
+                  " of " +
                   shops.length,
                 "In the selected period",
               ],
@@ -291,110 +302,121 @@ export default function Dashboard() {
               const Icon = [FaChartLine, FaCalendarDay, FaChartBar, FaStore][
                 index
               ];
-              const tones = [
-                "from-violet-50 to-indigo-50 text-violet-600",
-                "from-cyan-50 to-blue-50 text-cyan-700",
-                "from-fuchsia-50 to-pink-50 text-fuchsia-600",
-                "from-amber-50 to-orange-50 text-orange-600",
-              ];
               return (
                 <section
-                  className={`panel kpi-card kpi-${index} bg-linear-to-br ${tones[index]}`}
+                  className={`studio-kpi studio-kpi-${index}`}
                   key={label}
                 >
-                  <span className="mb-5 flex size-11 items-center justify-center rounded-2xl bg-white shadow-sm">
+                  <span className="studio-kpi-icon">
                     <Icon aria-hidden="true" />
                   </span>
-                  <p className="text-sm text-slate-500">{label}</p>
-                  <p className="mt-3 text-2xl font-semibold tracking-tight text-slate-950 tabular-nums">
-                    {value}
-                  </p>
-                  <p className="mt-2 text-xs text-slate-400">{hint}</p>
+                  <p className="studio-kpi-label">{label}</p>
+                  <p className="studio-kpi-value">{value}</p>
+                  <p className="studio-kpi-hint">{hint}</p>
                 </section>
               );
             })}
           </div>
-          <section className="panel">
-            <h3 className="mb-5 flex items-center gap-2 text-base font-semibold">
-              <FaStore className="text-violet-500" aria-hidden="true" />
-              Store breakdown
-            </h3>
-            <div className="store-breakdown grid gap-5 md:grid-cols-3">
-              {shops.map((shop) => (
-                <div
-                  className={`rounded-2xl p-4 ${shop.color}`}
-                  key={shop.name}
-                >
-                  <p className="text-sm text-slate-500">{shop.name}</p>
-                  <p className="mt-2 text-xl font-semibold">
-                    {data.some((record) => record.shopName === shop.name)
-                      ? currency(
-                          data
-                            .filter((record) => record.shopName === shop.name)
-                            .reduce(
-                              (sum, record) =>
-                                sum + (Number(record.totalSale) || 0),
-                              0,
-                            ),
-                        )
-                      : "—"}
-                  </p>
-                  <p className="mt-2 text-xs text-slate-400">
-                    Yesterday:{" "}
-                    {yesterdayData.some(
-                      (record) => record.shopName === shop.name,
-                    )
-                      ? currency(
-                          yesterdayData.find(
-                            (record) => record.shopName === shop.name,
-                          )?.totalSale,
-                        )
-                      : "—"}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-          {!data.length ? (
-            <div className="panel py-12 text-center text-slate-500">
-              No sales recorded for this period. Choose another date range.
-            </div>
-          ) : (
-            <section className="panel analytics-panel">
-              <div className="analytics-header">
-                <div>
-                  <h3>{metricTitle}</h3>
-                  <strong>
-                    {metricValues.length
-                      ? currency(
-                          metricValues.reduce((sum, value) => sum + value, 0),
-                        )
-                      : "—"}
-                  </strong>
-                </div>
-                <label className="metric-select">
-                  <span className="field-label">Sales metric</span>
-                  <select
-                    className="field"
-                    value={metric}
-                    onChange={(event) => setMetric(event.target.value)}
-                  >
-                    {metrics.map(([key, title]) => (
-                      <option key={key} value={key}>
-                        {title}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
+          <div className="studio-analytics">
+            <section className="panel analytics-panel studio-chart">
+              {!data.length && (
+                <p className="studio-chart-empty">
+                  No sales recorded for this period. Choose another date range.
+                </p>
+              )}
               <StoreTrend
                 key={metric}
                 dates={dates}
                 series={chartSeries}
                 label={metricTitle}
+                total={
+                  metricValues.length
+                    ? currency(
+                        metricValues.reduce((sum, value) => sum + value, 0),
+                      )
+                    : "—"
+                }
+                dateLabel={
+                  displayDate(range.start) + " – " + displayDate(range.end)
+                }
+                metricControls={
+                  <>
+                    <div
+                      className="studio-metric-tabs"
+                      aria-label="Sales metric options"
+                    >
+                      {metrics.map(([key, title], index) => (
+                        <button
+                          key={key}
+                          type="button"
+                          aria-label={title}
+                          aria-pressed={metric === key}
+                          onClick={() => setMetric(key)}
+                        >
+                          {
+                            [
+                              "Total",
+                              "POS",
+                              "Cash",
+                              "UPI",
+                              "Card",
+                              "Cash given",
+                              "Difference from POS",
+                            ][index]
+                          }
+                        </button>
+                      ))}
+                    </div>
+                    <label className="metric-select studio-metric-select">
+                      <span className="field-label">Sales metric</span>
+                      <select
+                        className="field"
+                        aria-label="Sales metric"
+                        value={metric}
+                        onChange={(event) => setMetric(event.target.value)}
+                      >
+                        {metrics.map(([key, title]) => (
+                          <option key={key} value={key}>
+                            {title}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </>
+                }
               />
             </section>
-          )}
+            <section className="panel studio-breakdown">
+              <h3>Sales breakdown</h3>
+              <p>Select a metric to inspect its daily trend.</p>
+              <div className="studio-breakdown-rows">
+                {metrics.slice(1).map(([key, title]) => (
+                  <button
+                    type="button"
+                    key={key}
+                    aria-pressed={metric === key}
+                    onClick={() => setMetric(key)}
+                  >
+                    <span>{title}</span>
+                    <strong>
+                      {data.length
+                        ? currency(
+                            data.reduce(
+                              (sum, row) => sum + (Number(row[key]) || 0),
+                              0,
+                            ),
+                          )
+                        : "—"}
+                    </strong>
+                  </button>
+                ))}
+              </div>
+              <footer>
+                <span>All figures in INR</span>
+                <span>{dates.length} days</span>
+              </footer>
+            </section>
+          </div>
         </>
       )}
     </div>

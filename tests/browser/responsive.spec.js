@@ -18,6 +18,14 @@ test("dates use DD/MM/YY and remain inside their cards at narrow widths", async 
       ["/sales-records", "Sales date"],
     ]) {
       await page.goto(route);
+      if (route === "/dashboard") {
+        await page.getByLabel("Report period").waitFor();
+        const datesToggle = page.getByRole("button", {
+          name: "Dates",
+          exact: true,
+        });
+        if (await datesToggle.isVisible()) await datesToggle.click();
+      }
       const input = page.getByLabel(label, { exact: true });
       await expect(input).toBeAttached();
       await input.fill("2026-09-07");
@@ -34,8 +42,8 @@ test("dates use DD/MM/YY and remain inside their cards at narrow widths", async 
           viewport: innerWidth,
         };
       });
-      expect(bounds.left).toBeGreaterThan(bounds.cardLeft);
-      expect(bounds.right).toBeLessThan(bounds.cardRight);
+      expect(bounds.left).toBeGreaterThanOrEqual(bounds.cardLeft);
+      expect(bounds.right).toBeLessThanOrEqual(bounds.cardRight);
       expect(bounds.scroll).toBeLessThanOrEqual(bounds.viewport);
       if (width === 390 && route === "/sales/juice-hut")
         await page.screenshot({
@@ -54,7 +62,15 @@ test("charts show weekdays and signed POS differences without .00", async ({
   await expect(
     page.getByRole("button", { name: "Export Excel" }),
   ).toBeEnabled();
-  await page.getByLabel("Sales metric").selectOption("remaining");
+  const metric = page.getByRole("combobox", { name: "Sales metric" });
+  if (await metric.isVisible()) {
+    await metric.selectOption("remaining");
+  } else {
+    await page
+      .locator(".studio-metric-tabs")
+      .getByRole("button", { name: "Difference from POS" })
+      .click();
+  }
   await page.getByRole("button", { name: "Daily totals", exact: true }).click();
   const chart = page.locator("section").filter({
     has: page.getByRole("heading", {

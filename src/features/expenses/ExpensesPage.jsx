@@ -29,6 +29,7 @@ export default function DailySpends() {
   const { user } = useAuth();
   const [date, setDate] = useState(localDate),
     [items, setItems] = useState([]);
+  const [addOpen, setAddOpen] = useState(false);
   const [title, setTitle] = useState(""),
     [price, setPrice] = useState("");
   const [loading, setLoading] = useState(true),
@@ -102,6 +103,7 @@ export default function DailySpends() {
         setItems((previous) => [...previous, created]);
         setTitle("");
         setPrice("");
+        setAddOpen(false);
       } else {
         if (action === "edit") {
           await updateExpense(item.date, item.id, values);
@@ -141,272 +143,286 @@ export default function DailySpends() {
     }
   }
   return (
-    <div className="space-y-6">
-      <div className="page-hero">
-        <div className="hero-orb" />
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight">
-          Daily expenses
-        </h2>
-        <p className="mt-2 text-sm text-indigo-200">
-          Record purchases and follow your monthly spend.
-        </p>
+    <div className="space-y-6 studio-expense-page">
+      <div className="page-hero studio-action-header">
+        <div>
+          <h2>Daily expenses</h2>
+          <p>
+            Track purchases, review monthly spending and maintain your expense
+            ledger.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn-primary"
+          disabled={busy || loading}
+          aria-controls="expense-editor"
+          aria-expanded={addOpen}
+          onClick={() => setAddOpen(!addOpen)}
+        >
+          <FaPlus aria-hidden="true" /> {addOpen ? "Close form" : "Add expense"}
+        </button>
       </div>
-      <div className="grid items-start gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
-        <section className="panel space-y-5">
-          <div>
-            <label className="field-label" htmlFor="expense-date">
-              Expense date
-            </label>
-            <DateField
-              id="expense-date"
-              className="min-w-0"
-              value={date}
-              required
-              disabled={busy}
-              onChange={(event) => {
-                if (event.target.value) {
-                  setDate(event.target.value);
-                  setEditing(null);
-                  setDeleting(null);
-                }
-              }}
-            />
-          </div>
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void mutate("add");
+      <div className="panel studio-standalone-filter">
+        <div>
+          <label className="field-label" htmlFor="expense-date">
+            Expense date
+          </label>
+          <DateField
+            id="expense-date"
+            className="min-w-0"
+            value={date}
+            required
+            disabled={busy}
+            onChange={(event) => {
+              if (event.target.value) {
+                setDate(event.target.value);
+                setEditing(null);
+                setDeleting(null);
+              }
             }}
-          >
-            <fieldset disabled={busy || loading} className="space-y-4">
-              <div>
-                <label className="field-label" htmlFor="expense-title">
-                  What did you buy?
-                </label>
-                <input
-                  id="expense-title"
-                  className="field"
-                  placeholder="e.g. Milk, sugar, packaging"
-                  required
-                  value={title}
-                  onChange={(event) => setTitle(event.target.value)}
-                />
-              </div>
-              <div>
-                <label className="field-label" htmlFor="expense-amount">
-                  Amount (₹)
-                </label>
-                <input
-                  id="expense-amount"
-                  className="field"
-                  type="number"
-                  min="0.01"
-                  step="0.01"
-                  inputMode="decimal"
-                  placeholder="0"
-                  required
-                  value={price}
-                  onChange={(event) => setPrice(event.target.value)}
-                />
-              </div>
-              <button className="btn-primary w-full">
-                <FaPlus aria-hidden="true" />
-                {busy ? "Saving…" : "Add expense"}
-              </button>
-            </fieldset>
-          </form>
+          />
+        </div>
+        <button
+          className="btn-secondary"
+          disabled={busy || loading}
+          onClick={() => setRevision((value) => value + 1)}
+        >
+          <FaSyncAlt aria-hidden="true" /> Refresh expenses
+        </button>
+      </div>
+      {addOpen && (
+        <form
+          id="expense-editor"
+          className="panel studio-action-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void mutate("add");
+          }}
+        >
+          <fieldset disabled={busy || loading} className="studio-action-fields">
+            <div>
+              <label className="field-label" htmlFor="expense-title">
+                What did you buy?
+              </label>
+              <input
+                id="expense-title"
+                className="field"
+                placeholder="e.g. Milk, sugar, packaging"
+                required
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+              />
+            </div>
+            <div>
+              <label className="field-label" htmlFor="expense-amount">
+                Amount (₹)
+              </label>
+              <input
+                id="expense-amount"
+                className="field"
+                type="number"
+                min="0.01"
+                step="0.01"
+                inputMode="decimal"
+                placeholder="0"
+                required
+                value={price}
+                onChange={(event) => setPrice(event.target.value)}
+              />
+            </div>
+            <button className="btn-primary w-full">
+              <FaPlus aria-hidden="true" />
+              {busy ? "Saving…" : "Save expense"}
+            </button>
+          </fieldset>
+        </form>
+      )}
+      {error && (
+        <div role="alert" className="panel text-sm text-red-700">
+          {error}
           <button
-            className="btn-secondary w-full"
+            className="btn-secondary mt-3 block"
             disabled={busy || loading}
             onClick={() => setRevision((value) => value + 1)}
           >
-            <FaSyncAlt aria-hidden="true" /> Refresh expenses
+            Retry loading
           </button>
-        </section>
-        <div className="min-w-0 space-y-6">
-          {error && (
-            <div role="alert" className="panel text-sm text-red-700">
-              {error}
-              <button
-                className="btn-secondary mt-3 block"
-                disabled={busy || loading}
-                onClick={() => setRevision((value) => value + 1)}
-              >
-                Retry loading
-              </button>
-            </div>
-          )}
-          {loading ? (
-            <LoadingSpinner />
-          ) : (
-            <>
-              <div className="expense-kpis grid gap-4 sm:grid-cols-2">
-                <section className="panel kpi-card kpi-0">
-                  <FaWallet
-                    className="mb-4 text-2xl text-fuchsia-500"
-                    aria-hidden="true"
-                  />
-                  <p className="text-sm text-slate-500">
-                    Total for{" "}
-                    {new Date(month + "-01T12:00:00").toLocaleDateString(
-                      "en-IN",
-                      { month: "long", year: "numeric" },
-                    )}
-                  </p>
-                  <p className="mt-2 text-3xl font-semibold text-violet-800">
-                    {currency(monthlyTotal)}
-                  </p>
-                </section>
-                <section className="panel kpi-card kpi-1">
-                  <FaReceipt
-                    className="mb-4 text-2xl text-cyan-500"
-                    aria-hidden="true"
-                  />
-                  <p className="text-sm text-slate-500">
-                    Selected day · {dayItems.length} expenses
-                  </p>
-                  <p className="mt-2 text-3xl font-semibold">
-                    {currency(totals.get(date))}
-                  </p>
-                </section>
-              </div>
-              <section className="panel">
-                <h3 className="mb-4 flex items-center gap-2 font-semibold">
-                  <FaChartBar className="text-violet-500" aria-hidden="true" />
-                  Monthly spending
-                </h3>
-                <SalesChart
-                  dates={dates}
-                  series={[
-                    {
-                      name: "Expenses",
-                      data: dates.map((day) => totals.get(day) || 0),
-                    },
-                  ]}
-                  label="Monthly expenses"
-                />
-              </section>
-              <section className="panel">
-                <h3 className="mb-5 font-semibold">
-                  Expenses for {displayDate(date)}
-                </h3>
-                {!dayItems.length ? (
-                  <p className="py-8 text-center text-sm text-slate-500">
-                    No expenses recorded for this date.
-                  </p>
-                ) : (
-                  <ul className="divide-y divide-slate-100">
-                    {dayItems.map((item) => (
-                      <li key={item.id} className="py-4">
-                        {editing?.id === item.id ? (
-                          <form
-                            className="flex flex-wrap gap-3"
-                            onSubmit={(event) => {
-                              event.preventDefault();
-                              void mutate("edit", item);
+        </div>
+      )}
+      {loading ? (
+        <LoadingSpinner />
+      ) : (
+        <>
+          <div className="expense-kpis studio-kpis studio-expense-kpis">
+            <section className="panel kpi-card kpi-0">
+              <FaWallet
+                className="mb-4 text-2xl text-fuchsia-500"
+                aria-hidden="true"
+              />
+              <p className="text-sm text-slate-500">
+                Total for{" "}
+                {new Date(month + "-01T12:00:00").toLocaleDateString("en-IN", {
+                  month: "long",
+                  year: "numeric",
+                })}
+              </p>
+              <p className="mt-2 text-3xl font-semibold text-violet-800">
+                {currency(monthlyTotal)}
+              </p>
+            </section>
+            <section className="panel kpi-card kpi-1">
+              <FaReceipt
+                className="mb-4 text-2xl text-cyan-500"
+                aria-hidden="true"
+              />
+              <p className="text-sm text-slate-500">
+                Selected day · {dayItems.length} expenses
+              </p>
+              <p className="mt-2 text-3xl font-semibold">
+                {currency(totals.get(date))}
+              </p>
+            </section>
+          </div>
+
+          <div className="studio-expense-layout">
+            <section className="panel">
+              <h3 className="mb-5 font-semibold">Expense ledger</h3>
+              <p className="studio-section-subtitle">
+                Selected date · {displayDate(date)}
+              </p>
+              {!dayItems.length ? (
+                <p className="py-8 text-center text-sm text-slate-500">
+                  No expenses recorded for this date.
+                </p>
+              ) : (
+                <ul className="divide-y divide-slate-100">
+                  {dayItems.map((item) => (
+                    <li key={item.id} className="py-4">
+                      {editing?.id === item.id ? (
+                        <form
+                          className="flex flex-wrap gap-3"
+                          onSubmit={(event) => {
+                            event.preventDefault();
+                            void mutate("edit", item);
+                          }}
+                        >
+                          <input
+                            aria-label="Expense title"
+                            className="field flex-1"
+                            required
+                            disabled={busy}
+                            value={editing.title}
+                            onChange={(event) =>
+                              setEditing({
+                                ...editing,
+                                title: event.target.value,
+                              })
+                            }
+                          />
+                          <input
+                            aria-label="Expense amount"
+                            className="field sm:w-32"
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                            required
+                            disabled={busy}
+                            value={editing.price}
+                            onChange={(event) =>
+                              setEditing({
+                                ...editing,
+                                price: event.target.value,
+                              })
+                            }
+                          />
+                          <button disabled={busy} className="btn-primary">
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            disabled={busy}
+                            onClick={() => setEditing(null)}
+                          >
+                            Cancel
+                          </button>
+                        </form>
+                      ) : (
+                        <div className="flex flex-wrap items-center gap-3">
+                          <span className="min-w-0 flex-1 break-words text-sm font-medium">
+                            {item.title}
+                          </span>
+                          <span className="font-semibold tabular-nums">
+                            {currency(item.price)}
+                          </span>
+                          <button
+                            className="btn-secondary"
+                            disabled={busy}
+                            onClick={() => {
+                              setEditing(item);
+                              setDeleting(null);
                             }}
                           >
-                            <input
-                              aria-label="Expense title"
-                              className="field flex-1"
-                              required
-                              disabled={busy}
-                              value={editing.title}
-                              onChange={(event) =>
-                                setEditing({
-                                  ...editing,
-                                  title: event.target.value,
-                                })
-                              }
-                            />
-                            <input
-                              aria-label="Expense amount"
-                              className="field sm:w-32"
-                              type="number"
-                              min="0.01"
-                              step="0.01"
-                              required
-                              disabled={busy}
-                              value={editing.price}
-                              onChange={(event) =>
-                                setEditing({
-                                  ...editing,
-                                  price: event.target.value,
-                                })
-                              }
-                            />
-                            <button disabled={busy} className="btn-primary">
-                              Save
-                            </button>
-                            <button
-                              type="button"
-                              className="btn-secondary"
-                              disabled={busy}
-                              onClick={() => setEditing(null)}
-                            >
-                              Cancel
-                            </button>
-                          </form>
-                        ) : (
-                          <div className="flex flex-wrap items-center gap-3">
-                            <span className="min-w-0 flex-1 break-words text-sm font-medium">
-                              {item.title}
-                            </span>
-                            <span className="font-semibold tabular-nums">
-                              {currency(item.price)}
-                            </span>
-                            <button
-                              className="btn-secondary"
-                              disabled={busy}
-                              onClick={() => {
-                                setEditing(item);
-                                setDeleting(null);
-                              }}
-                            >
-                              <FaPen aria-hidden="true" /> Edit
-                            </button>
-                            <button
-                              className="btn-secondary text-red-700"
-                              disabled={busy}
-                              onClick={() => setDeleting(item.id)}
-                            >
-                              <FaTrash aria-hidden="true" /> Delete
-                            </button>
-                          </div>
-                        )}
-                        {deleting === item.id && (
-                          <div
-                            role="alert"
-                            className="mt-3 rounded-xl bg-red-50 p-4 text-sm text-red-800"
+                            <FaPen aria-hidden="true" /> Edit
+                          </button>
+                          <button
+                            className="btn-secondary text-red-700"
+                            disabled={busy}
+                            onClick={() => setDeleting(item.id)}
                           >
-                            <p>Delete “{item.title}”? This cannot be undone.</p>
-                            <div className="mt-3 flex gap-2">
-                              <button
-                                className="btn-primary from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700"
-                                disabled={busy}
-                                onClick={() => mutate("delete", item)}
-                              >
-                                Delete expense
-                              </button>
-                              <button
-                                className="btn-secondary"
-                                disabled={busy}
-                                onClick={() => setDeleting(null)}
-                              >
-                                Keep expense
-                              </button>
-                            </div>
+                            <FaTrash aria-hidden="true" /> Delete
+                          </button>
+                        </div>
+                      )}
+                      {deleting === item.id && (
+                        <div
+                          role="alert"
+                          className="mt-3 rounded-xl bg-red-50 p-4 text-sm text-red-800"
+                        >
+                          <p>Delete “{item.title}”? This cannot be undone.</p>
+                          <div className="mt-3 flex gap-2">
+                            <button
+                              className="btn-primary from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700"
+                              disabled={busy}
+                              onClick={() => mutate("delete", item)}
+                            >
+                              Delete expense
+                            </button>
+                            <button
+                              className="btn-secondary"
+                              disabled={busy}
+                              onClick={() => setDeleting(null)}
+                            >
+                              Keep expense
+                            </button>
                           </div>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            </>
-          )}
-        </div>
-      </div>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>{" "}
+            <section className="panel">
+              <h3 className="mb-4 flex items-center gap-2 font-semibold">
+                <FaChartBar className="text-violet-500" aria-hidden="true" />
+                Monthly spending
+              </h3>
+              <SalesChart
+                dates={dates}
+                series={[
+                  {
+                    name: "Expenses",
+                    data: dates.map((day) => totals.get(day) || 0),
+                  },
+                ]}
+                label="Monthly expenses"
+              />
+            </section>
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -40,7 +40,10 @@ test("failed sales writes retain inputs and can be retried", async ({
   ).toBeEnabled();
   await page.evaluate(() => localStorage.removeItem("test-fail"));
   await page.getByRole("button", { name: "Save daily sales" }).click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Replace sales" }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Replace sales" })
+    .click();
   await expect(page).toHaveURL(/stores/);
 });
 
@@ -150,7 +153,10 @@ test("sales recalculate after POS changes and save expected document", async ({
     .filter({ hasText: "Difference from POS" });
   await expect(difference).toContainText("₹50");
   await page.getByRole("button", { name: "Save daily sales" }).click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Replace sales" }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Replace sales" })
+    .click();
   await expect(page).toHaveURL(/stores/);
   const writes = await page.evaluate(() => window.__testWrites);
   expect(writes.length).toBeGreaterThanOrEqual(2);
@@ -199,9 +205,10 @@ test("expenses add/edit/delete without re-reading the whole month", async ({
     page.getByRole("button", { name: "Add expense", exact: true }),
   ).toBeEnabled();
   const before = await page.evaluate(() => window.__testReads.length);
+  await page.getByRole("button", { name: "Add expense", exact: true }).click();
   await page.getByLabel("What did you buy?").fill("Packaging");
   await page.getByLabel("Amount (₹)", { exact: true }).fill("120.50");
-  await page.getByRole("button", { name: "Add expense", exact: true }).click();
+  await page.getByRole("button", { name: "Save expense", exact: true }).click();
   const row = page.getByRole("listitem").filter({ hasText: "Packaging" });
   await expect(row).toContainText("₹120.5");
   await row.getByRole("button", { name: "Edit", exact: true }).click();

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { currency, displayDate, weekday } from "../../shared/format";
 import SalesChart from "../../shared/ui/TimeSeriesChart";
 
@@ -8,7 +8,15 @@ const totalsFor = (entry) =>
 const countFor = (entry) => entry.data.filter((value) => value !== null).length;
 const amount = (value) => (value === null ? "—" : currency(value));
 
-export default function StoreTrend({ dates, series, label }) {
+export default function StoreTrend({
+  dates,
+  series,
+  label,
+  total,
+  dateLabel,
+  metricControls,
+}) {
+  const gradientId = useId();
   const [view, setView] = useState("trend");
   const [selectedDate, setSelectedDate] = useState(null);
   const container = useRef(null);
@@ -50,25 +58,35 @@ export default function StoreTrend({ dates, series, label }) {
   );
   return (
     <div className="store-trend" ref={container}>
-      <div className="chart-mode" aria-label="Chart view">
-        {[
-          ["trend", "Daily trend"],
-          ["stores", "By store"],
-          ["bars", "Daily totals"],
-        ].map(([id, text]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={view === id}
-            onClick={() => {
-              setView(id);
-              setSelectedDate(null);
-            }}
-          >
-            {text}
-          </button>
-        ))}
+      <div className="studio-chart-header">
+        <div>
+          <h3>{label}</h3>
+          <strong>{total}</strong>
+        </div>
+        <div className="studio-chart-actions">
+          <span className="studio-chart-date">{dateLabel}</span>
+          <div className="chart-mode" aria-label="Chart view">
+            {[
+              ["trend", "Daily trend"],
+              ["stores", "By store"],
+              ["bars", "Daily totals"],
+            ].map(([id, text]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={view === id}
+                onClick={() => {
+                  setView(id);
+                  setSelectedDate(null);
+                }}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
+      {metricControls}
       <div className="store-summaries">
         {series.map((entry, index) => (
           <div
@@ -130,6 +148,19 @@ export default function StoreTrend({ dates, series, label }) {
               role="group"
               aria-label={label + " daily trend by store"}
             >
+              <defs>
+                {colors.map((color, index) => (
+                  <linearGradient
+                    key={color}
+                    id={gradientId + index}
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop stopColor={color} stopOpacity=".19" />
+                    <stop offset="100%" stopColor={color} stopOpacity="0" />
+                  </linearGradient>
+                ))}
+              </defs>
               {[0, 0.25, 0.5, 0.75, 1].map((tick) => {
                 const val = min + tick * span,
                   pos = y(val);
@@ -157,27 +188,45 @@ export default function StoreTrend({ dates, series, label }) {
                 );
               })}
               {series.map((entry, index) => {
-                let pen = false;
-                const path = entry.data
-                  .map((value, i) => {
-                    if (value === null) {
-                      pen = false;
-                      return "";
-                    }
-                    const command = pen ? "L" : "M";
-                    pen = true;
-                    return `${command}${x(i)},${y(value)}`;
-                  })
-                  .join(" ");
+                const segments = [];
+                let segment = [];
+                entry.data.forEach((value, day) => {
+                  if (value === null) {
+                    if (segment.length) segments.push(segment);
+                    segment = [];
+                  } else {
+                    segment.push([x(day), y(value)]);
+                  }
+                });
+                if (segment.length) segments.push(segment);
                 return (
                   <g key={entry.name}>
-                    <path
-                      d={path}
-                      fill="none"
-                      stroke={colors[index]}
-                      strokeWidth="2.5"
-                      strokeLinejoin="round"
-                    />
+                    {segments
+                      .filter((points) => points.length > 1)
+                      .map((points) => {
+                        const path = points
+                          .map(
+                            ([px, py], day) => `${day ? "L" : "M"}${px},${py}`,
+                          )
+                          .join(" ");
+                        const baseline = y(0);
+                        const area = `${path} L${points.at(-1)[0]},${baseline} L${points[0][0]},${baseline} Z`;
+                        return (
+                          <g key={points[0][0]}>
+                            <path
+                              d={area}
+                              fill={`url(#${gradientId + index})`}
+                            />
+                            <path
+                              d={path}
+                              fill="none"
+                              stroke={colors[index]}
+                              strokeWidth="2.5"
+                              strokeLinejoin="round"
+                            />
+                          </g>
+                        );
+                      })}
                     {entry.data.map((value, i) =>
                       value === null ? null : (
                         <circle

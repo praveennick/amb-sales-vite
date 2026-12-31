@@ -1,3 +1,4 @@
+import { shops } from "../../shared/shops";
 import ThemeToggle from "../../shared/theme/ThemeToggle";
 import { useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
@@ -53,54 +54,43 @@ export default function Login() {
   }
   return (
     <main className="premium-login grid min-h-dvh lg:grid-cols-2">
-      <section className="login-brand hidden flex-col justify-between bg-linear-to-br from-slate-950 via-indigo-950 to-violet-900 p-12 text-white lg:flex xl:p-20">
-        <div className="text-xl font-bold">
-          AMB Sales
-          <span className="ml-3 text-sm font-normal text-cyan-300">
-            Business workspace
-          </span>
-        </div>
-        <div>
-          <p className="mb-5 text-sm font-medium uppercase tracking-widest text-cyan-300">
-            Every store. One clear view.
-          </p>
-          <h1 className="max-w-xl text-5xl leading-tight font-semibold tracking-tight">
-            A better day starts with a clear picture.
-          </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-indigo-100/75">
-            Keep your daily sales, expenses, and stock together. Less time on
-            the numbers, more time on your business.
-          </p>
-          <div className="mt-10 grid grid-cols-3 gap-3 border-t border-indigo-800 pt-6 text-sm text-indigo-100">
-            <span>Daily sales</span>
-            <span>Store insights</span>
-            <span>Inventory</span>
+      <section className="login-brand studio-login-brand">
+        <div className="studio-brand">
+          <span className="brand-mark">A.</span>
+          <div>
+            <strong>AMB Sales</strong>
+            <small>Operations workspace</small>
           </div>
         </div>
-        <p className="text-sm text-cyan-300/70">
-          Built for your everyday operations.
-        </p>
+        <div className="studio-login-copy">
+          <h1>
+            Every store.
+            <br />
+            One clear view.
+          </h1>
+          <p>
+            Daily sales, expenses and stock. A single workspace for the business
+            behind every counter.
+          </p>
+        </div>
+        <div className="studio-login-stores">
+          {shops.map((shop) => (
+            <div key={shop.name}>
+              <strong>{shop.name}</strong>
+              <span>Store workspace</span>
+            </div>
+          ))}
+        </div>
       </section>
-      <section className="login-form relative flex items-center justify-center px-5 py-12 sm:px-10">
-        <div className="absolute right-4 top-4">
+      <section className="login-form studio-login-form">
+        <div className="studio-login-theme">
           <ThemeToggle />
         </div>
-        <div className="w-full max-w-md">
-          <div className="mb-10 flex items-center gap-3 lg:hidden">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-violet-700 font-bold text-white">
-              A
-            </span>
-            <span className="text-xl font-bold">AMB Sales</span>
-          </div>
-          <p className="text-sm font-semibold text-violet-700">WELCOME BACK</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight">
-            Sign in to your workspace
-          </h2>
-          <p className="mt-3 text-sm text-slate-500">
-            Use your team account to get started.
-          </p>
+        <div className="studio-login-card">
+          <h2 aria-label="Sign in to your workspace">Sign in</h2>
+          <p>Welcome back. Sign in to your workspace.</p>
           <form
-            className="mt-8 space-y-5"
+            className="studio-login-fields"
             onSubmit={(event) => {
               event.preventDefault();
               void signIn();
@@ -115,7 +105,7 @@ export default function Login() {
                 id="email"
                 type="email"
                 autoComplete="username"
-                placeholder="you@example.com"
+                placeholder="you@company.com"
                 required
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
@@ -130,6 +120,7 @@ export default function Login() {
                 id="password"
                 type="password"
                 autoComplete="current-password"
+                placeholder="Enter password"
                 required
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}

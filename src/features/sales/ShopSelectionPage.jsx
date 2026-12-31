@@ -1,59 +1,29 @@
 import { Link } from "react-router-dom";
-import {
-  FaGlassWhiskey,
-  FaCoffee,
-  FaCocktail,
-  FaArrowRight,
-} from "react-icons/fa";
-import { useAuth } from "../auth/auth";
 import { shops } from "../../shared/shops";
+
 export default function ShopSelection() {
-  const { user } = useAuth();
   return (
     <div className="stores-page space-y-6">
-      <section className="page-hero sm:p-10">
-        <div className="hero-orb" />
-        <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-          Welcome, {user.displayName || user.email?.split("@")[0]}
-        </h2>
-        <p className="mt-3 text-indigo-100/80">
-          Choose a store to record today’s sales.
+      <section className="page-hero">
+        <h2>Your stores</h2>
+        <p>
+          Choose a location to record daily sales and reconcile your counter.
         </p>
       </section>
-      <div>
-        <h2 className="text-xl font-semibold">Your stores</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Keep every counter up to date.
-        </p>
-      </div>
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {shops.map((shop, index) => {
-          const Icon = [FaCocktail, FaGlassWhiskey, FaCoffee][index];
-          return (
-            <Link
-              key={shop.path}
-              to={shop.path}
-              className={
-                "panel store-link store-" +
-                index +
-                " group flex flex-col transition-colors hover:border-violet-400"
-              }
-            >
-              <span
-                className={`flex size-14 items-center justify-center rounded-2xl text-lg font-bold ${shop.color}`}
-              >
-                <Icon aria-hidden="true" />
-              </span>
-              <h3 className="mt-6 text-lg font-semibold">{shop.name}</h3>
-              <p className="mt-2 text-sm text-slate-500">
-                Sales, cash and daily reconciliation
-              </p>
-              <span className="mt-8 flex items-center gap-2 text-sm font-semibold text-violet-700">
-                Record sales <FaArrowRight aria-hidden="true" />
-              </span>
+      <div className="studio-store-grid">
+        {shops.map((shop, index) => (
+          <article
+            key={shop.path}
+            className={`panel studio-store-card store-${index}`}
+          >
+            <span className="studio-store-mark">{shop.initials}</span>
+            <h3>{shop.name}</h3>
+            <p>Daily sales &amp; counter reconciliation</p>
+            <Link className="btn-primary studio-store-action" to={shop.path}>
+              Record sales
             </Link>
-          );
-        })}
+          </article>
+        ))}
       </div>
     </div>
   );

@@ -44,6 +44,7 @@ const fields = [
 ];
 export default function SalesRecords() {
   const { isAdmin, user } = useAuth();
+  const [selectedShop, setSelectedShop] = useState(shops[1].name);
   const [deleting, setDeleting] = useState(null);
   const [deleteError, setDeleteError] = useState("");
   const [notice, setNotice] = useState("");
@@ -208,7 +209,7 @@ export default function SalesRecords() {
           Review the original daily entries for each store.
         </p>
       </div>
-      <div className="panel flex flex-wrap items-end gap-4">
+      <div className="panel studio-record-filters flex flex-wrap items-end gap-4">
         <label className="w-full min-w-0 sm:w-48">
           <span className="field-label">Sales date</span>
           <DateField
@@ -247,8 +248,39 @@ export default function SalesRecords() {
       ) : loading ? (
         <LoadingSpinner />
       ) : (
-        <div className="grid items-start gap-5 xl:grid-cols-3">
+        <div className="studio-record-layout">
+          <section className="panel studio-record-picker">
+            <h3>Stores</h3>
+            <div>
+              {shops.map((shop, index) => {
+                const record = records.find(
+                  (item) => item.shopName === shop.name,
+                );
+                return (
+                  <button
+                    type="button"
+                    key={shop.path}
+                    aria-pressed={selectedShop === shop.name}
+                    disabled={Boolean(deleting)}
+                    onClick={() => setSelectedShop(shop.name)}
+                    className={`studio-record-choice store-${index}`}
+                  >
+                    <span className="studio-store-mark" aria-hidden="true">
+                      {shop.initials}
+                    </span>
+                    <span>
+                      <strong>{shop.name}</strong>
+                      <small>
+                        {record ? currency(record.totalSale) : "No record"}
+                      </small>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
           {shops.map((shop, index) => {
+            if (shop.name !== selectedShop) return null;
             const record = records.find((item) => item.shopName === shop.name);
             return (
               <section
@@ -266,7 +298,7 @@ export default function SalesRecords() {
                     <p className="mb-5 text-2xl font-semibold text-violet-800">
                       {currency(record.totalSale)}
                     </p>
-                    <dl className="divide-y divide-slate-100">
+                    <dl className="studio-record-details divide-y divide-slate-100">
                       {fields.map((key) => (
                         <div
                           key={key}

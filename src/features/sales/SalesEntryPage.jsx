@@ -1,7 +1,6 @@
 import DateField from "../../shared/ui/DateField";
 import SectionHeading from "../../shared/ui/SectionHeading";
 import {
-  FaStore,
   FaCreditCard,
   FaMoneyBillWave,
   FaCashRegister,
@@ -166,17 +165,14 @@ export default function DataSubmission({ shopName }) {
     }
   }
   return (
-    <form
-      onSubmit={submit}
-      className="sales-entry grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]"
-    >
+    <form onSubmit={submit} className="sales-entry studio-sales-entry">
       {confirmationDialog}
-      <fieldset disabled={saving} className="min-w-0 space-y-6">
-        <section className="panel border-t-4 border-t-violet-500">
-          <SectionHeading icon={FaStore}>{shopName}</SectionHeading>
-          <p className="mt-1 mb-5 text-sm text-slate-500">
-            Record sales and reconcile your counter for the day.
-          </p>
+      <header className="page-hero studio-sales-header">
+        <div>
+          <h2>{shopName}</h2>
+          <p>Daily close · record sales and reconcile your counter.</p>
+        </div>
+        <div className="panel studio-sales-date">
           <label className="field-label" htmlFor="sale-date">
             Sales date
           </label>
@@ -186,9 +182,12 @@ export default function DataSubmission({ shopName }) {
             value={date}
             max={localDate()}
             required
+            disabled={saving}
             onChange={(event) => setDate(event.target.value)}
           />
-        </section>
+        </div>
+      </header>
+      <fieldset disabled={saving} className="min-w-0 space-y-4">
         <section className="panel">
           <SectionHeading icon={FaCreditCard} tone="cyan">
             Digital payments
@@ -205,7 +204,7 @@ export default function DataSubmission({ shopName }) {
           <p className="mt-1 mb-5 text-sm text-slate-500">
             Enter the number of notes, not their total value.
           </p>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <div className="studio-denoms">
             {denominations.map((note) =>
               field("notes" + note, "₹" + note + " notes", true),
             )}
@@ -225,12 +224,12 @@ export default function DataSubmission({ shopName }) {
       </fieldset>
       <aside
         id="sales-review"
-        className="panel sales-review space-y-5 xl:sticky xl:top-26"
+        className="panel sales-review studio-sales-review space-y-5"
       >
         <div>
           <p className="flex items-center gap-2 text-sm font-medium text-violet-600">
             <FaWallet aria-hidden="true" />
-            Total sales
+            Daily sales summary
           </p>
           <p
             className="mt-2 text-3xl font-semibold tracking-tight text-violet-800"

@@ -1,0 +1,155 @@
+/* The Studio layout is shared by the production routes. */
+.panel {
+  border-radius: 11px;
+}
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.field {
+  background: var(--surface);
+}
+
+.premium-sidebar {
+  width: 238px;
+  padding: 26px 16px 14px;
+}
+.studio-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 9px;
+}
+.studio-brand .brand-mark,
+.studio-mobile-brand {
+  background: linear-gradient(145deg, #454bd7, #7663ed);
+  border-radius: 10px;
+  color: white;
+  box-shadow: 0 3px 10px #5556dc26;
+}
+.studio-sidebar-nav {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin-top: 35px;
+}
+.studio-nav-group + .studio-nav-group {
+  margin-top: 16px;
+}
+.studio-nav-group > p {
+  padding: 0 12px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.studio-nav-group .premium-navlink {
+  margin-bottom: 3px;
+  min-height: 41px;
+  padding: 10px 12px;
+  font-size: 13px;
+  border-radius: 7px;
+}
+.studio-nav-group .premium-navlink svg {
+  width: 16px;
+  height: 16px;
+}
+.studio-store-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--store-soft, var(--accent-bg));
+  color: var(--store-ink, var(--accent));
+  font-size: 10px;
+  font-weight: 750;
+}
+.store-0 {
+  --store-ink: var(--juice);
+  --store-soft: var(--juice-soft);
+}
+.store-1 {
+  --store-ink: var(--bubble);
+  --store-soft: var(--bubble-soft);
+}
+.store-2 {
+  --store-ink: var(--coffee);
+  --store-soft: var(--coffee-soft);
+}
+.studio-sidebar-account {
+  margin-top: 12px;
+  padding-top: 14px;
+}
+.studio-account-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 5px 6px;
+}
+.studio-sidebar-account .premium-navlink {
+  margin-top: 2px;
+  min-height: 39px;
+  padding: 7px 8px;
+  font-size: 12px;
+}
+.profile-avatar {
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+}
+.studio-crumb {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.studio-crumb h1 {
+  color: var(--ink);
+  font-weight: 600;
+}
+.studio-top-reminders {
+  width: 37px;
+  padding: 0;
+  justify-content: center;
+}
+.studio-mobile-brand {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .studio-main {
+    padding-left: 238px;
+  }
+}
+@media (max-width: 1023px) {
+  .studio-mobile-brand {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    font-weight: 800;
+  }
+  .studio-crumb > span,
+  .studio-crumb > svg {
+    display: none;
+  }
+  .premium-topbar {
+    height: calc(55px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+  }
+  .premium-topbar .theme-toggle {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+  .studio-nav-group .premium-navlink {
+    min-height: 44px;
+  }
+  .studio-account-identity .profile-avatar {
+    display: flex;
+  }
+}
